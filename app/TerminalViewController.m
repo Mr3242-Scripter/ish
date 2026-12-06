@@ -659,7 +659,7 @@
 #pragma mark Bar
 
 - (void)openBrowserFromNotification:(NSNotification *)notification {
-    if (notification.object != self && notification.object != self.terminal)
+    if (notification.object != nil && notification.object != self && notification.object != self.terminal)
         return;
     NSString *html = notification.userInfo[@"html"];
     NSURL *url = notification.userInfo[@"url"];

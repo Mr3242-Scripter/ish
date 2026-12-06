@@ -156,20 +156,50 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
         return err;
     generic_mknodat(AT_PWD, "/dev/browser", S_IFCHR|0666, dev_make(DYN_DEV_MAJOR, DEV_BROWSER_MINOR));
 
-    int browserCommandError = install_shell_command("/bin/internalbrowser",
+    int browserCommandError = install_or_update_shell_command("/bin/internalbrowser",
         "#!/bin/sh\n"
+        "if [ \"$#\" -eq 1 ] && [ \"$1\" = help ]; then\n"
+        "    cat <<'EOF'\n"
+        "Usage: internalbrowser URL\n"
+        "Open a website in iSH's built-in browser.\n"
+        "Examples:\n"
+        "  internalbrowser https://example.com\n"
+        "  internalbrowser example.com\n"
+        "EOF\n"
+        "    exit 0\n"
+        "fi\n"
         "if [ \"$#\" -ne 1 ]; then\n"
-        "    echo \"usage: internalbrowser URL\" >&2\n"
+        "    echo \"usage: internalbrowser URL (run 'internalbrowser help' for details)\" >&2\n"
         "    exit 2\n"
         "fi\n"
-        "printf '%s' \"$1\" > /dev/browser\n");
+        "url=\"$1\"\n"
+        "case \"$url\" in\n"
+        "    http://*|https://*) ;;\n"
+        "    *) url=\"https://$url\" ;;\n"
+        "esac\n"
+        "printf '%s' \"$url\" > /dev/browser\n"
+        "status=$?\n"
+        "if [ \"$status\" -ne 0 ]; then\n"
+        "    echo \"internalbrowser: could not open URL: $1\" >&2\n"
+        "    exit \"$status\"\n"
+        "fi\n");
     if (browserCommandError < 0)
         NSLog(@"could not install internalbrowser: %d", browserCommandError);
 
-    int wasmCommandError = install_shell_command("/bin/wasm",
+    int wasmCommandError = install_or_update_shell_command("/bin/wasm",
         "#!/bin/sh\n"
+        "if [ \"$#\" -eq 1 ] && [ \"$1\" = help ]; then\n"
+        "    cat <<'EOF'\n"
+        "Usage: wasm FILE.wasm\n"
+        "Open a WebAssembly module from the iSH filesystem in the built-in browser.\n"
+        "Examples:\n"
+        "  wasm ./module.wasm\n"
+        "  wasm /root/program.wasm\n"
+        "EOF\n"
+        "    exit 0\n"
+        "fi\n"
         "if [ \"$#\" -ne 1 ]; then\n"
-        "    echo \"usage: wasm FILE.wasm\" >&2\n"
+        "    echo \"usage: wasm FILE.wasm (run 'wasm help' for details)\" >&2\n"
         "    exit 2\n"
         "fi\n"
         "if [ ! -f \"$1\" ]; then\n"
@@ -185,15 +215,39 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
     // (Ctrl-D in an interactive shell), matching the usual macOS command behavior.
     int clipboardCommandError = install_or_update_shell_command("/bin/pbcopy",
         "#!/bin/sh\n"
+        "if [ \"$#\" -eq 1 ] && [ \"$1\" = help ]; then\n"
+        "    cat <<'EOF'\n"
+        "Usage: pbcopy TEXT\n"
+        "Copy text or piped standard input to the iOS clipboard.\n"
+        "Examples:\n"
+        "  pbcopy hello\n"
+        "  pbcopy \"text with spaces\"\n"
+        "  echo hello | pbcopy\n"
+        "  pbcopy\n"
+        "    (then enter text and press Ctrl-D)\n"
+        "EOF\n"
+        "    exit 0\n"
+        "fi\n"
         "if [ \"$#\" -gt 0 ]; then\n"
         "    printf '%s' \"$*\" > /dev/clipboard\n"
         "else\n"
-        "    if [ -t 0 ]; then echo 'pbcopy: provide TEXT or pipe input (for example: echo hello | pbcopy)' >&2; exit 2; fi\n"
+        "    if [ -t 0 ]; then echo \"pbcopy: provide TEXT or pipe input (run 'pbcopy help' for details)\" >&2; exit 2; fi\n"
         "    cat > /dev/clipboard\n"
         "fi\n");
     if (clipboardCommandError < 0)
         NSLog(@"could not install pbcopy: %d", clipboardCommandError);
-    clipboardCommandError = install_or_update_shell_command("/bin/pbpaste", "#!/bin/sh\ncat /dev/clipboard\n");
+    clipboardCommandError = install_or_update_shell_command("/bin/pbpaste",
+        "#!/bin/sh\n"
+        "if [ \"$#\" -eq 1 ] && [ \"$1\" = help ]; then\n"
+        "    cat <<'EOF'\n"
+        "Usage: pbpaste\n"
+        "Print the current iOS clipboard contents to the terminal.\n"
+        "Example:\n"
+        "  pbpaste\n"
+        "EOF\n"
+        "    exit 0\n"
+        "fi\n"
+        "cat /dev/clipboard\n");
     if (clipboardCommandError < 0)
         NSLog(@"could not install pbpaste: %d", clipboardCommandError);
 
