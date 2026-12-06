@@ -1,0 +1,13 @@
+[build]
+  base = "netlify/website"
+  command = "bash build.sh"
+  publish = "_site"
+
+[build.environment]
+  RUBY_VERSION = "3.4.13"
+  JEKYLL_ENV = "production"
+
+[[headers]]
+  for = "/.well-known/webfinger"
+  [headers.values]
+    Content-Type = "application/jrd+json"
