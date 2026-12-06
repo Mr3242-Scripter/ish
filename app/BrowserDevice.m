@@ -92,7 +92,7 @@ static int browser_load_wasm(NSString *path, NSString **htmlOut) {
          @"}else{status.textContent='Unsupported imports: '+imports.map(x=>x.module+'.'+x.name+' ('+x.kind+')').join(', ');return;}"
          @"for(const [name,value] of Object.entries(instance.exports)){const row=document.createElement('div');row.className='export';"
          @"const label=document.createElement('strong');label.textContent=name+' ('+(typeof value)+')';row.appendChild(label);"
-         @"if(typeof value==='function'){if(name==='_start'&&wasiStarted)continue;const args=document.createElement('div');"
+         @"if(typeof value==='function'){if((name==='_start'||name==='_initialize')&&wasiStarted)continue;const args=document.createElement('div');"
          @"for(let i=0;i<value.length;i++){const input=document.createElement('input');input.type='number';input.step='any';input.placeholder='Argument '+(i+1);args.appendChild(input);}"
          @"row.appendChild(args);const run=document.createElement('button');run.textContent=name==='_start'?'Run module':'Call '+name;"
          @"run.onclick=()=>{try{const result=value(...Array.from(args.querySelectorAll('input')).map(x=>Number(x.value||0)));"

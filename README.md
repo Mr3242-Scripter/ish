@@ -31,7 +31,7 @@ ish://run?command=echo%20Hello%20from%20Shortcuts
 
 iSH displays the requested command and requires confirmation before entering it into the active shell. The command must be a single line. This URL integration does not return shell output to Shortcuts.
 
-Links detected in terminal output open in iSH's built-in browser when tapped. Run `internalbrowser https://example.com` from the shell to open a page directly, just as a-Shell's `internalbrowser` command does. WebAssembly-powered web applications run in the browser through WebKit.
+Links detected in terminal output open in iSH's built-in browser when tapped. Run `internalbrowser https://example.com` from the shell to open a page directly, just as a-Shell's `internalbrowser` command does. WebAssembly-powered web applications run in the browser through WebKit. Run local modules with `wasm ./module.wasm`; see [WebAssembly support](WEBASSEMBLY.md) for supported module types and limitations.
 The terminal keeps up to 5,000 lines of scrollback during the current session. Scrollback is not persisted after the terminal session ends.
 
 The keyboard accessory bar includes a horizontally scrollable row of common shell symbols, including pipes, slashes, quotes, separators, and shell operators.
