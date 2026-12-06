@@ -16,7 +16,7 @@ need_packages=0
 command -v curl >/dev/null 2>&1 || need_packages=1
 command -v python3 >/dev/null 2>&1 || need_packages=1
 if [ "$need_packages" -eq 0 ]; then
-    python3 -c 'import cryptography, ssl, socket' >/dev/null 2>&1 || need_packages=1
+    python3 -c 'import cryptography, ssl, socket, sys; raise SystemExit(0 if sys.version_info >= (3, 13) and ssl.OPENSSL_VERSION_INFO >= (3, 0, 0) and hasattr(ssl.SSLContext, "set_psk_client_callback") else 1)' >/dev/null 2>&1 || need_packages=1
 fi
 
 if [ "$need_packages" -eq 1 ]; then

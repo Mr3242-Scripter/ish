@@ -14,6 +14,7 @@ def main():
     old_home = os.environ.get("SIBOOT_HOME")
     old_path = os.environ.get("PATH", "")
     root = Path(__file__).resolve().parent
+    test_path = None
 
     try:
         os.environ["TERM_PROGRAM"] = "iSH"
@@ -26,6 +27,7 @@ def main():
         spec.loader.exec_module(adapter)
 
         with tempfile.TemporaryDirectory() as temp:
+            test_path = temp
             package = Path(temp) / "siboot"
             package.mkdir()
             (package / "__init__.py").write_text("", encoding="utf-8")
@@ -58,7 +60,7 @@ def main():
             bin_dir = Path(temp) / "bin"
             bin_dir.mkdir()
             helper = bin_dir / "ish-openurl"
-            helper.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+            helper.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
             helper.chmod(0o755)
             os.environ["PATH"] = str(bin_dir) + os.pathsep + old_path
 
@@ -78,7 +80,8 @@ def main():
             print("siboot iSH adapter tests passed.")
 
     finally:
-        sys.path[:] = [p for p in sys.path if not (p and p.endswith("siboot-adapter-test"))]
+        if test_path in sys.path:
+            sys.path.remove(test_path)
         for name in list(sys.modules):
             if name == "siboot" or name.startswith("siboot."):
                 del sys.modules[name]
