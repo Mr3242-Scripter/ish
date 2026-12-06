@@ -1,6 +1,6 @@
 """Small runtime adapter allowing the a-Shell-targeted siboot package to run in iSH.
 
-The upstream package keeps its a-Shell integration in siboot.ashell.  This
+The upstream package keeps its a-Shell integration in siboot.ashell. This
 import hook changes only the host checks and app label when the process is an
 iSH siboot launch; the rest of the upstream package and its updater stay intact.
 """
@@ -32,6 +32,16 @@ def _adapt(module):
             return original_run(args, timeout=timeout, data=data)
 
         module._run = run
+
+        # Upstream a-Shell detects a successful app handoff by checking whether
+        # its own scene became hidden. iSH has no a-Shell isForeground command
+        # or web-page visibility beacon, so that detection always times out
+        # even when UIApplication.openURL has been requested successfully.
+        # In iSH, the openurl command's exit status is the handoff result.
+        def open_url(url, hidden_at=lambda: 0.0):
+            return run(["openurl", url]) == 0
+
+        module.open_url = open_url
         return
 
     if module.__name__ == "siboot.pairing.netinfo":

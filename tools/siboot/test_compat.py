@@ -75,6 +75,9 @@ def main():
                             ).returncode
                         except (OSError, subprocess.SubprocessError):
                             return None
+
+                    def open_url(url, hidden_at=lambda: 0.0):
+                        return False
                     '''
                 ),
                 encoding="utf-8",
@@ -107,7 +110,11 @@ def main():
             assert ashell.app_name() == "iSH"
             assert ashell._run([sys.executable, "-c", "pass"]) == 0
             assert ashell._run(["openurl", "example-app://open"]) == 0
+            assert ashell.open_url("example-app://open") is True
             assert ashell._run(["siboot-command-that-does-not-exist"]) is None
+
+            helper.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+            assert ashell.open_url("example-app://open") is False
 
             from siboot.pairing import netinfo
 
