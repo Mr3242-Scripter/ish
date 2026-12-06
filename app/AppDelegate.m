@@ -19,6 +19,7 @@
 #import "SceneDelegate.h"
 #import "PasteboardDevice.h"
 #import "LocationDevice.h"
+#import "BrowserDevice.h"
 #import "NSObject+SaneKVO.h"
 #import "Roots.h"
 #import "TerminalViewController.h"
@@ -129,6 +130,21 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
         return err;
     }
     generic_mknodat(AT_PWD, "/dev/clipboard", S_IFCHR|0666, dev_make(DYN_DEV_MAJOR, DEV_CLIPBOARD_MINOR));
+
+    err = dyn_dev_register(&browser_dev, DEV_CHAR, DYN_DEV_MAJOR, DEV_BROWSER_MINOR);
+    if (err != 0)
+        return err;
+    generic_mknodat(AT_PWD, "/dev/browser", S_IFCHR|0666, dev_make(DYN_DEV_MAJOR, DEV_BROWSER_MINOR));
+
+    int browserCommandError = install_shell_command("/bin/internalbrowser",
+        "#!/bin/sh\n"
+        "if [ \"$#\" -ne 1 ]; then\n"
+        "    echo \"usage: internalbrowser URL\" >&2\n"
+        "    exit 2\n"
+        "fi\n"
+        "printf '%s' \"$1\" > /dev/browser\n");
+    if (browserCommandError < 0)
+        NSLog(@"could not install internalbrowser: %d", browserCommandError);
 
     // Provide familiar clipboard commands through the existing iOS pasteboard device.
     int clipboardCommandError = install_shell_command("/bin/pbcopy", "#!/bin/sh\nexec cat > /dev/clipboard\n");

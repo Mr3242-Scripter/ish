@@ -639,6 +639,8 @@
 #pragma mark Bar
 
 - (void)openBrowserFromNotification:(NSNotification *)notification {
+    if (notification.object != self)
+        return;
     NSURL *url = notification.userInfo[@"url"];
     if (![url isKindOfClass:NSURL.class])
         return;
@@ -673,25 +675,9 @@
         } else {
             return;
         }
-        [self presentViewController:navigationController animated:YES completion:nil];
-        [self.termView resignFirstResponder];
-        return;
     }
-
-    UIAlertController *actions = [UIAlertController alertControllerWithTitle:nil message:nil preferredStyle:UIAlertControllerStyleActionSheet];
-    [actions addAction:[UIAlertAction actionWithTitle:@"Open Browser" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
-        [self showBrowserWithURL:nil];
-    }]];
-    [actions addAction:[UIAlertAction actionWithTitle:@"Settings" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
-        [self presentViewController:navigationController animated:YES completion:nil];
-        [self.termView resignFirstResponder];
-    }]];
-    [actions addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
-    if (actions.popoverPresentationController) {
-        actions.popoverPresentationController.sourceView = self.view;
-        actions.popoverPresentationController.sourceRect = CGRectMake(CGRectGetMidX(self.view.bounds), CGRectGetMidY(self.view.bounds), 1, 1);
-    }
-    [self presentViewController:actions animated:YES completion:nil];
+    [self presentViewController:navigationController animated:YES completion:nil];
+    [self.termView resignFirstResponder];
 }
 
 - (void)installQuickSymbols {
