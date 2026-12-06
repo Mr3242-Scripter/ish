@@ -66,9 +66,7 @@ static int browser_load_wasm(NSString *path, NSString **htmlOut) {
          @"<script>(async()=>{const status=document.getElementById('status');const root=document.getElementById('exports');"
          @"try{const bytes=Uint8Array.from(atob('%@'),c=>c.charCodeAt(0));"
          @"const module=await WebAssembly.compile(bytes);const imports=WebAssembly.Module.imports(module);"
-         @"if(imports.length){status.textContent='This module requires imports that this browser runner does not provide:
-'+imports.map(x=>x.module+'.'+x.name+' ('+x.kind+')').join('
-');return;}"
+         @"if(imports.length){status.textContent='This module requires imports that this browser runner does not provide:\n'+imports.map(x=>x.module+'.'+x.name+' ('+x.kind+')').join('\n');return;}"
          @"const instance=await WebAssembly.instantiate(module,{});status.textContent='Module loaded successfully.';"
          @"for(const [name,value] of Object.entries(instance.exports)){const row=document.createElement('div');row.className='export';"
          @"const label=document.createElement('strong');label.textContent=name+' ('+(typeof value)+')';row.appendChild(label);"
