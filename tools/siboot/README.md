@@ -11,9 +11,10 @@ replace or modify the upstream siboot package.
 3. Start it with `siboot`.
 
 The installer adds Python 3, cryptography, curl, CA certificates, and OpenSSL
-when needed. Full siboot pairing requires Python 3.13 or later, OpenSSL 3, and
-Python's TLS-PSK client callback support. The installer checks these before
-finishing; it will stop rather than silently install an unusable Python build.
+when needed. Full siboot pairing requires Python 3.11 or later and OpenSSL 3. The runtime
+implements its TLS-PSK handshake directly, so it does not need Python 3.13's
+standard-library PSK callbacks (those are used by upstream's test harness).
+The installer checks the runtime requirements before finishing.
 
 ## iSH integration
 

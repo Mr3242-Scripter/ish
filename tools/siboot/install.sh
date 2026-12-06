@@ -16,7 +16,7 @@ need_packages=0
 command -v curl >/dev/null 2>&1 || need_packages=1
 command -v python3 >/dev/null 2>&1 || need_packages=1
 if [ "$need_packages" -eq 0 ]; then
-    python3 -c 'import cryptography, ssl, socket, sys; raise SystemExit(0 if sys.version_info >= (3, 13) and ssl.OPENSSL_VERSION_INFO >= (3, 0, 0) and hasattr(ssl.SSLContext, "set_psk_client_callback") else 1)' >/dev/null 2>&1 || need_packages=1
+    python3 -c 'import cryptography, ssl, socket, sys; raise SystemExit(0 if sys.version_info >= (3, 11) and ssl.OPENSSL_VERSION_INFO >= (3, 0, 0) else 1)' >/dev/null 2>&1 || need_packages=1
 fi
 
 if [ "$need_packages" -eq 1 ]; then
@@ -30,12 +30,10 @@ import ssl
 import sys
 import cryptography
 
-if sys.version_info < (3, 13):
-    raise SystemExit("siboot needs Python 3.13 or later for TLS-PSK support.")
+if sys.version_info < (3, 11):
+    raise SystemExit("siboot needs Python 3.11 or later.")
 if ssl.OPENSSL_VERSION_INFO < (3, 0, 0):
     raise SystemExit("siboot needs OpenSSL 3 or later.")
-if not hasattr(ssl.SSLContext, "set_psk_client_callback"):
-    raise SystemExit("This Python build has no TLS-PSK client callback; use Python 3.13+ built with PSK support.")
 print("Python %s, OpenSSL %s, and cryptography are ready." % (sys.version.split()[0], ssl.OPENSSL_VERSION))
 PY
 
