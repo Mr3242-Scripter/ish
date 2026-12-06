@@ -61,6 +61,21 @@ window.exports = {};
 term.io.push();
 term.reset();
 
+// A full-row erase at column zero can replace the row node contents directly.
+// This avoids leaving old styled text nodes behind after BusyBox's clear
+// sequence (CSI H followed by CSI J), while preserving normal partial erases.
+const eraseToRight = term.eraseToRight;
+term.eraseToRight = function(count = undefined) {
+    if (count === undefined &&
+        this.screen_.cursorPosition.column === 0 &&
+        !this.screen_.cursorPosition.overflow) {
+        this.screen_.clearCursorRow();
+        this.clearCursorOverflow();
+        return;
+    }
+    return eraseToRight.call(this, count);
+};
+
 let oldProps = {};
 function syncProp(name, value) {
     if (oldProps[name] !== value)
