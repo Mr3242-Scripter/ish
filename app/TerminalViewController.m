@@ -51,7 +51,7 @@
 
 @property BOOL ignoreKeyboardMotion;
 @property (nonatomic) BOOL hasExternalKeyboard;
-@property (nonatomic) UIStackView *quickSymbolsStack;
+@property (nonatomic, strong) UIStackView *quickSymbolsStack;
 
 @end
 
