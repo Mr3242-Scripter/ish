@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 180
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           submodules: recursive
           fetch-depth: 0
@@ -34,7 +34,6 @@ jobs:
             -project iSH.xcodeproj \
             -scheme iSH \
             -configuration Release \
-            -arch arm64 \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/iSH.xcarchive" \
