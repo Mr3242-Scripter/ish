@@ -2,6 +2,7 @@
 #include <limits.h>
 #include <sys/stat.h>
 #include <ctype.h>
+#include <dirent.h>
 #include "kernel/task.h"
 #include "kernel/errno.h"
 #include "fs/tty.h"
@@ -135,7 +136,8 @@ static int pty_reserve_next(void) {
         if (pty_slave.ttys[pty_num] == NULL)
             break;
     }
-    pty_slave.ttys[pty_num] = (void *) 1; // anything non-null to reserve it
+    if (pty_num < MAX_PTYS)
+        pty_slave.ttys[pty_num] = (void *) 1; // anything non-null to reserve it
     unlock(&ttys_lock);
     return pty_num;
 }
@@ -175,7 +177,7 @@ static bool isdigits(const char *str) {
 static const struct fd_ops devpts_fdops;
 
 static bool devpts_pty_exists(int pty_num) {
-    if (pty_num < 0 || pty_num > MAX_PTYS)
+    if (pty_num < 0 || pty_num >= MAX_PTYS)
         return false;
     lock(&ttys_lock);
     bool exists = pty_slave.ttys[pty_num] != NULL;
@@ -309,6 +311,7 @@ static int devpts_readdir(struct fd *fd, struct dir_entry *entry) {
     fd->offset = pty_num + 1;
     sprintf(entry->name, "%d", pty_num);
     entry->inode = pty_num + 3;
+    entry->type = DT_CHR;
     return 1;
 }
 
