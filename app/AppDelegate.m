@@ -186,6 +186,28 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
     if (browserCommandError < 0)
         NSLog(@"could not install internalbrowser: %d", browserCommandError);
 
+    int openURLCommandError = install_or_update_shell_command("/bin/ish-openurl",
+        "#!/bin/sh\n"
+        "if [ \"$#\" -eq 1 ] && [ \"$1\" = help ]; then\n"
+        "    cat <<'EOF'\n"
+        "Usage: ish-openurl URL\n"
+        "Open a URL through iOS so another installed app can handle its scheme.\n"
+        "EOF\n"
+        "    exit 0\n"
+        "fi\n"
+        "if [ \"$#\" -ne 1 ]; then\n"
+        "    echo \"usage: ish-openurl URL\" >&2\n"
+        "    exit 2\n"
+        "fi\n"
+        "printf 'openurl:%s' \"$1\" > /dev/browser\n"
+        "status=$?\n"
+        "if [ \"$status\" -ne 0 ]; then\n"
+        "    echo \"ish-openurl: could not open URL: $1\" >&2\n"
+        "fi\n"
+        "exit \"$status\"\n");
+    if (openURLCommandError < 0)
+        NSLog(@"could not install ish-openurl: %d", openURLCommandError);
+
     int wasmCommandError = install_or_update_shell_command("/bin/wasm",
         "#!/bin/sh\n"
         "if [ \"$#\" -eq 1 ] && [ \"$1\" = help ]; then\n"
@@ -257,6 +279,9 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
         "pbcopy\n"
         "pbpaste\n"
         "internalbrowser\n"
+        "ish-openurl\n"
+        "siboot\n"
+        "siboot-install\n"
         "wasm\n"
         "EOF\n");
     if (helpCommandError < 0)
@@ -265,6 +290,50 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
         "help() { command help \"$@\"; /bin/ish-help; }\n");
     if (helpProfileError < 0)
         NSLog(@"could not install iSH help profile: %d", helpProfileError);
+
+    int sibootCommandError = install_or_update_shell_command("/bin/siboot",
+        "#!/bin/sh\n"
+        "if ! command -v python3 >/dev/null 2>&1; then\n"
+        "    echo \"siboot: Python 3 is missing; run 'siboot-install'.\" >&2\n"
+        "    exit 127\n"
+        "fi\n"
+        "if [ ! -x \"$HOME/bin/siboot\" ]; then\n"
+        "    echo \"siboot is not installed. Run 'siboot-install' first.\" >&2\n"
+        "    exit 127\n"
+        "fi\n"
+        "export SIBOOT_HOME=\"$HOME/.siboot\"\n"
+        "if [ -n \"$PYTHONPATH\" ]; then\n"
+        "    export PYTHONPATH=\"$SIBOOT_HOME/compat:$PYTHONPATH\"\n"
+        "else\n"
+        "    export PYTHONPATH=\"$SIBOOT_HOME/compat\"\n"
+        "fi\n"
+        "exec python3 \"$HOME/bin/siboot\" \"$@\"\n");
+    if (sibootCommandError < 0)
+        NSLog(@"could not install siboot command: %d", sibootCommandError);
+
+    int sibootInstallCommandError = install_or_update_shell_command("/bin/siboot-install",
+        "#!/bin/sh\n"
+        "if ! command -v curl >/dev/null 2>&1; then\n"
+        "    if ! command -v apk >/dev/null 2>&1; then\n"
+        "        echo \"siboot-install: curl is missing; enable APK and install curl first.\" >&2\n"
+        "        exit 127\n"
+        "    fi\n"
+        "    apk update && apk add curl ca-certificates || exit $?\n"
+        "fi\n"
+        "tmp=\"/tmp/siboot-install.$\"\n"
+        "if ! curl -fsSL --connect-timeout 20 -o \"$tmp\" \"https://raw.githubusercontent.com/Mr3242-Scripter/ish/master/tools/siboot/install.sh\"; then\n"
+        "    if ! curl -fsSL --connect-timeout 20 -o \"$tmp\" \"https://cdn.jsdelivr.net/gh/Mr3242-Scripter/ish@master/tools/siboot/install.sh\"; then\n"
+        "        rm -f \"$tmp\"\n"
+        "        echo \"siboot-install: could not download the iSH installer.\" >&2\n"
+        "        exit 1\n"
+        "    fi\n"
+        "fi\n"
+        "sh \"$tmp\"\n"
+        "status=$?\n"
+        "rm -f \"$tmp\"\n"
+        "exit \"$status\"\n");
+    if (sibootInstallCommandError < 0)
+        NSLog(@"could not install siboot-install command: %d", sibootInstallCommandError);
 
     err = dyn_dev_register(&location_dev, DEV_CHAR, DYN_DEV_MAJOR, DEV_LOCATION_MINOR);
     if (err != 0)
@@ -296,7 +365,7 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
     NSLog(@"%@", command);
     char argv[4096];
     [Terminal convertCommand:command toArgs:argv limitSize:sizeof(argv)];
-    const char *envp = "TERM=xterm-256color\0";
+    const char *envp = "TERM=xterm-256color\0TERM_PROGRAM=iSH\0";
     err = do_execve(command[0].UTF8String, command.count, argv, envp);
     if (err < 0)
         return err;

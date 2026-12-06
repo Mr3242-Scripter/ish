@@ -1,4 +1,5 @@
 #import <Foundation/Foundation.h>
+#import <UIKit/UIKit.h>
 #include "misc.h"
 #import "SceneDelegate.h"
 #include "fs/dev.h"
@@ -109,6 +110,22 @@ static int browser_close(struct fd *fd) {
 
     NSString *value = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
     NSString *address = [value stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    if ([address hasPrefix:@"openurl:"]) {
+        NSString *target = [address substringFromIndex:8];
+        NSURLComponents *externalComponents = [NSURLComponents componentsWithString:target];
+        if (externalComponents.scheme.length == 0 || externalComponents.URL == nil)
+            return _EINVAL;
+
+        NSURL *externalURL = externalComponents.URL;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [[UIApplication sharedApplication] openURL:externalURL options:@{} completionHandler:^(BOOL success) {
+                if (!success)
+                    NSLog(@"iSH could not open external URL: %@", externalURL);
+            }];
+        });
+        return 0;
+    }
+
     if ([address hasPrefix:@"wasm:"]) {
         NSString *path = [address substringFromIndex:5];
         NSString *html = nil;
