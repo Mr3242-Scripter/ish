@@ -31,6 +31,12 @@
 #include "kernel/errno.h"
 
 static int install_shell_command(const char *path, const char *contents) {
+    struct fd *existing = generic_open(path, O_RDONLY_, 0);
+    if (!IS_ERR(existing)) {
+        fd_close(existing);
+        return 0;
+    }
+
     struct fd *fd = generic_open(path, O_WRONLY_ | O_CREAT_ | O_TRUNC_, 0755);
     if (IS_ERR(fd))
         return (int) PTR_ERR(fd);
@@ -124,13 +130,13 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
     generic_mknodat(AT_PWD, "/dev/clipboard", S_IFCHR|0666, dev_make(DYN_DEV_MAJOR, DEV_CLIPBOARD_MINOR));
 
     // Provide familiar clipboard commands through the existing iOS pasteboard device.
-    err = install_shell_command("/bin/pbcopy", "#!/bin/sh\nexec cat > /dev/clipboard\n");
-    if (err < 0)
-        return err;
-    err = install_shell_command("/bin/pbpaste", "#!/bin/sh\nexec cat /dev/clipboard\n");
-    if (err < 0)
-        return err;
-    
+    int clipboardCommandError = install_shell_command("/bin/pbcopy", "#!/bin/sh\nexec cat > /dev/clipboard\n");
+    if (clipboardCommandError < 0)
+        NSLog(@"could not install pbcopy: %d", clipboardCommandError);
+    clipboardCommandError = install_shell_command("/bin/pbpaste", "#!/bin/sh\nexec cat /dev/clipboard\n");
+    if (clipboardCommandError < 0)
+        NSLog(@"could not install pbpaste: %d", clipboardCommandError);
+
     err = dyn_dev_register(&location_dev, DEV_CHAR, DYN_DEV_MAJOR, DEV_LOCATION_MINOR);
     if (err != 0)
         return err;
@@ -236,7 +242,7 @@ void SyncHostname(void) {
     if ([NSUserDefaults.standardUserDefaults integerForKey:kSkipStartupMessage] >= 1)
         return;
     if (!FsIsManaged()) {
-        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Install iSHÃ¢ÂÂs built-in APK?"
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Install iSHÃÂ¢ÃÂÃÂs built-in APK?"
                                                                        message:@"iSH now includes the APK package manager, but it must be manually activated."
                                                                 preferredStyle:UIAlertControllerStyleAlert];
         [alert addAction:[UIAlertAction actionWithTitle:@"Show me how"
