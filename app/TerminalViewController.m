@@ -194,7 +194,7 @@
                      subtitle:@"Open a terminal session before running a Shortcut command."];
             return;
         }
-        NSString *input = [command stringByAppendingString:@"\\n"];
+        NSString *input = [command stringByAppendingString:@"\n"];
         [terminal sendInput:[input dataUsingEncoding:NSUTF8StringEncoding]];
     }]];
     [self presentViewController:confirmation animated:YES completion:nil];

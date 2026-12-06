@@ -124,10 +124,10 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
     generic_mknodat(AT_PWD, "/dev/clipboard", S_IFCHR|0666, dev_make(DYN_DEV_MAJOR, DEV_CLIPBOARD_MINOR));
 
     // Provide familiar clipboard commands through the existing iOS pasteboard device.
-    err = install_shell_command("/bin/pbcopy", "#!/bin/sh\\nexec cat > /dev/clipboard\\n");
+    err = install_shell_command("/bin/pbcopy", "#!/bin/sh\nexec cat > /dev/clipboard\n");
     if (err < 0)
         return err;
-    err = install_shell_command("/bin/pbpaste", "#!/bin/sh\\nexec cat /dev/clipboard\\n");
+    err = install_shell_command("/bin/pbpaste", "#!/bin/sh\nexec cat /dev/clipboard\n");
     if (err < 0)
         return err;
     
@@ -236,7 +236,7 @@ void SyncHostname(void) {
     if ([NSUserDefaults.standardUserDefaults integerForKey:kSkipStartupMessage] >= 1)
         return;
     if (!FsIsManaged()) {
-        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Install iSHâs built-in APK?"
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Install iSHÃ¢ÂÂs built-in APK?"
                                                                        message:@"iSH now includes the APK package manager, but it must be manually activated."
                                                                 preferredStyle:UIAlertControllerStyleAlert];
         [alert addAction:[UIAlertAction actionWithTitle:@"Show me how"
