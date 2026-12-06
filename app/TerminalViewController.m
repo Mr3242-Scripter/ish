@@ -157,6 +157,49 @@
     }
 }
 
+- (void)runCommandFromExternalURL:(NSURL *)url {
+    if (![url.scheme.lowercaseString isEqualToString:@"ish"] ||
+        ![url.host.lowercaseString isEqualToString:@"run"])
+        return;
+
+    NSURLComponents *components = [NSURLComponents componentsWithURL:url resolvingAgainstBaseURL:NO];
+    NSString *command = nil;
+    for (NSURLQueryItem *item in components.queryItems) {
+        if ([item.name isEqualToString:@"command"]) {
+            command = item.value;
+            break;
+        }
+    }
+
+    if (command.length == 0 || command.length > 4096 ||
+        [command rangeOfCharacterFromSet:NSCharacterSet.newlineCharacterSet].location != NSNotFound) {
+        [self showMessage:@"Invalid Shortcut command"
+                 subtitle:@"Use ish://run?command= followed by one non-empty command line (maximum 4096 characters)."];
+        return;
+    }
+
+    UIAlertController *confirmation =
+        [UIAlertController alertControllerWithTitle:@"Run command from Shortcut?"
+                                            message:[NSString stringWithFormat:@"This command will be entered into the active iSH shell:\n\n%@", command]
+                                     preferredStyle:UIAlertControllerStyleAlert];
+    [confirmation addAction:[UIAlertAction actionWithTitle:@"Cancel"
+                                                     style:UIAlertActionStyleCancel
+                                                   handler:nil]];
+    [confirmation addAction:[UIAlertAction actionWithTitle:@"Run"
+                                                     style:UIAlertActionStyleDefault
+                                                   handler:^(UIAlertAction *action) {
+        Terminal *terminal = self.sessionTerminal;
+        if (terminal == nil) {
+            [self showMessage:@"No active shell"
+                     subtitle:@"Open a terminal session before running a Shortcut command."];
+            return;
+        }
+        NSString *input = [command stringByAppendingString:@"\\n"];
+        [terminal sendInput:[input dataUsingEncoding:NSUTF8StringEncoding]];
+    }]];
+    [self presentViewController:confirmation animated:YES completion:nil];
+}
+
 - (void)reconnectSessionFromTerminalUUID:(NSUUID *)uuid {
     self.sessionTerminal = [Terminal terminalWithUUID:uuid];
     if (self.sessionTerminal == nil)

@@ -19,7 +19,26 @@ For the current status of the project, check the issues tab, and the commit logs
 - [TestFlight beta](https://testflight.apple.com/join/97i7KM8O)
 - [Discord server](https://discord.gg/HFAXj44)
 - [Wiki with help and tutorials](https://github.com/ish-app/ish/wiki)
-- [READMEä¸­æ](https://github.com/ish-app/ish/blob/master/README_ZH.md) (å¦è¥æªè½ä¿æææ°ï¼è¯·æäº¤PRä»¥æ´æ°)
+- [READMEÃ¤Â¸Â­Ã¦ÂÂ](https://github.com/ish-app/ish/blob/master/README_ZH.md) (Ã¥Â¦ÂÃ¨ÂÂ¥Ã¦ÂÂªÃ¨ÂÂ½Ã¤Â¿ÂÃ¦ÂÂÃ¦ÂÂÃ¦ÂÂ°Ã¯Â¼ÂÃ¨Â¯Â·Ã¦ÂÂÃ¤ÂºÂ¤PRÃ¤Â»Â¥Ã¦ÂÂ´Ã¦ÂÂ°)
+
+# iOS Shortcuts and clipboard
+
+iSH registers the `ish://` URL scheme. A Shortcut or another app can open iSH with a command using:
+
+```text
+ish://run?command=echo%20Hello%20from%20Shortcuts
+```
+
+iSH displays the requested command and requires confirmation before entering it into the active shell. The command must be a single line. This URL integration does not return shell output to Shortcuts.
+
+The built-in pasteboard device is also exposed through `pbcopy` and `pbpaste`:
+
+```sh
+echo "Copied from iSH" | pbcopy
+pbpaste
+```
+
+Both commands use `/dev/clipboard` and therefore share text with the iOS system pasteboard.
 
 # Hacking
 

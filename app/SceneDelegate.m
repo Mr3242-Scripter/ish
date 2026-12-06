@@ -38,6 +38,13 @@ static NSString *const TerminalUUID = @"TerminalUUID";
         [vc reconnectSessionFromTerminalUUID:
          [[NSUUID alloc] initWithUUIDString:self.terminalUUID]];
     }
+
+    for (UIOpenURLContext *context in connectionOptions.URLContexts) {
+        NSURL *url = context.URL;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [vc runCommandFromExternalURL:url];
+        });
+    }
 }
 
 - (NSUserActivity *)stateRestorationActivityForScene:(UIScene *)scene {
@@ -62,6 +69,13 @@ static NSString *const TerminalUUID = @"TerminalUUID";
 
     if (currentTerminalViewController == terminalViewController) {
         currentTerminalViewController = NULL;
+    }
+}
+
+- (void)scene:(UIScene *)scene openURLContexts:(NSSet<UIOpenURLContext *> *)URLContexts {
+    TerminalViewController *vc = (TerminalViewController *) self.window.rootViewController;
+    for (UIOpenURLContext *context in URLContexts) {
+        [vc runCommandFromExternalURL:context.URL];
     }
 }
 
