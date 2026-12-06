@@ -19,7 +19,7 @@ For the current status of the project, check the issues tab, and the commit logs
 - [TestFlight beta](https://testflight.apple.com/join/97i7KM8O)
 - [Discord server](https://discord.gg/HFAXj44)
 - [Wiki with help and tutorials](https://github.com/ish-app/ish/wiki)
-- [README中文](https://github.com/ish-app/ish/blob/master/README_ZH.md) (如若未能保持最新，请提交PR以更新)
+- [READMEä¸­æ](https://github.com/ish-app/ish/blob/master/README_ZH.md) (å¦è¥æªè½ä¿æææ°ï¼è¯·æäº¤PRä»¥æ´æ°)
 
 # Hacking
 
@@ -42,6 +42,8 @@ You'll need these things to build the project:
 Open the project in Xcode, open iSH.xcconfig, and change `ROOT_BUNDLE_IDENTIFIER` to something unique. You'll also need to update the development team ID in the project (not target!) build settings. Then click Run. There are scripts that should do everything else automatically. If you run into any problems, open an issue and I'll try to help.
 
 ## Build command line tool for testing
+
+The command-line build requires a supported 64-bit host (`x86_64` or `aarch64`). Building iSH from inside iSH itself is not supported because its guest environment is 32-bit x86 and cannot provide the required host toolchain.
 
 To set up your environment, cd to the project and run `meson build` to create a build directory in `build`. Then cd to the build directory and run `ninja`.
 

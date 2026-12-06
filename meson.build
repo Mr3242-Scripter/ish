@@ -51,7 +51,12 @@ emu_src = [
     'emu/float80.c',
 
 ]
-gadgets = 'asbestos/gadgets-' + host_machine.cpu_family()
+host_cpu_family = host_machine.cpu_family()
+if host_cpu_family not in ['x86_64', 'aarch64']
+    error('Unsupported host architecture: ' + host_cpu_family + '. Building iSH requires an x86_64 or aarch64 host; building from inside iSH is not supported.')
+endif
+
+gadgets = 'asbestos/gadgets-' + host_cpu_family
 emu_src += [
     'asbestos/asbestos.c',
     'asbestos/gen.c',
