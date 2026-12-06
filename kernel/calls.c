@@ -302,7 +302,7 @@ void handle_interrupt(int interrupt) {
         };
         deliver_signal(current, SIGILL_, info);
     } else if (interrupt == INT_ALIGN) {
-        printk("%d unaligned lock cmpxchg8b on 0x%x at 0x%x\\n", current->pid, cpu->segfault_addr, cpu->eip);
+        printk("%d unaligned lock cmpxchg8b on 0x%x at 0x%x\n", current->pid, cpu->segfault_addr, cpu->eip);
         struct siginfo_ info = {
             .code = BUS_ADRALN_,
             .fault.addr = cpu->segfault_addr,
