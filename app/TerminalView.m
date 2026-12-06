@@ -147,6 +147,9 @@ static NSString *const HANDLERS[] = {@"syncFocus", @"focus", @"newScrollHeight",
 
     self.scrollbarView.contentView = webView;
     [self.scrollbarView addSubview:webView];
+
+    // Apply the current responder state only after the terminal's native message handlers are registered.
+    [self setTerminalFocused:self.terminalFocused];
 }
 
 - (void)uninstallTerminalView {
