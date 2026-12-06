@@ -28,8 +28,11 @@
 @property (nonatomic, strong) UIButton *backButton;
 @property (nonatomic, strong) UIButton *forwardButton;
 @property (nonatomic, strong) NSURL *initialURL;
+@property (nonatomic, copy) NSString *initialHTML;
 - (instancetype)initWithURL:(NSURL *)url;
 - (void)loadURL:(NSURL *)url;
+- (instancetype)initWithHTMLString:(NSString *)html;
+- (void)loadHTMLString:(NSString *)html;
 @end
 
 @implementation ISHBrowserViewController
@@ -38,6 +41,14 @@
     if (self = [super init]) {
         _initialURL = url;
         self.title = @"Browser";
+    }
+    return self;
+}
+
+- (instancetype)initWithHTMLString:(NSString *)html {
+    if (self = [super init]) {
+        _initialHTML = [html copy];
+        self.title = @"WebAssembly";
     }
     return self;
 }
@@ -117,7 +128,9 @@
         [goButton.widthAnchor constraintEqualToConstant:42]
     ]];
 
-    if (self.initialURL)
+    if (self.initialHTML)
+        [self loadHTMLString:self.initialHTML];
+    else if (self.initialURL)
         [self loadURL:self.initialURL];
     [self updateNavigationButtons];
 }
@@ -130,6 +143,13 @@
         return;
     self.addressField.text = url.absoluteString;
     [self.webView loadRequest:[NSURLRequest requestWithURL:url]];
+}
+
+- (void)loadHTMLString:(NSString *)html {
+    if (html.length == 0)
+        return;
+    self.addressField.text = @"Local WebAssembly module";
+    [self.webView loadHTMLString:html baseURL:nil];
 }
 
 - (void)go:(id)sender {
@@ -641,11 +661,15 @@
 - (void)openBrowserFromNotification:(NSNotification *)notification {
     if (notification.object != self && notification.object != self.terminal)
         return;
+    NSString *html = notification.userInfo[@"html"];
     NSURL *url = notification.userInfo[@"url"];
-    if (![url isKindOfClass:NSURL.class])
+    if (![html isKindOfClass:NSString.class] && ![url isKindOfClass:NSURL.class])
         return;
     dispatch_async(dispatch_get_main_queue(), ^{
-        [self showBrowserWithURL:url];
+        if ([html isKindOfClass:NSString.class])
+            [self showBrowserWithHTMLString:html];
+        else
+            [self showBrowserWithURL:url];
     });
 }
 
@@ -659,6 +683,21 @@
     }
 
     ISHBrowserViewController *browser = [[ISHBrowserViewController alloc] initWithURL:url];
+    UINavigationController *navigationController = [[UINavigationController alloc] initWithRootViewController:browser];
+    navigationController.navigationBarHidden = YES;
+    [self.termView resignFirstResponder];
+    [self presentViewController:navigationController animated:YES completion:nil];
+}
+
+- (void)showBrowserWithHTMLString:(NSString *)html {
+    if ([self.presentedViewController isKindOfClass:UINavigationController.class] &&
+        [((UINavigationController *)self.presentedViewController).topViewController isKindOfClass:ISHBrowserViewController.class]) {
+        ISHBrowserViewController *browser = (ISHBrowserViewController *)((UINavigationController *)self.presentedViewController).topViewController;
+        [browser loadHTMLString:html];
+        return;
+    }
+
+    ISHBrowserViewController *browser = [[ISHBrowserViewController alloc] initWithHTMLString:html];
     UINavigationController *navigationController = [[UINavigationController alloc] initWithRootViewController:browser];
     navigationController.navigationBarHidden = YES;
     [self.termView resignFirstResponder];
