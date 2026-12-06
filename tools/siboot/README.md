@@ -28,7 +28,9 @@ The installer checks the runtime requirements before finishing.
   and maps the upstream `openurl` command to `ish-openurl`.
 
 The adapter remains active when siboot downloads a newer package because it is
-loaded by Python before the package is imported. Upstream updates remain enabled.
+loaded by Python before the package is imported. It also maps iSH's Linux-style
+network interfaces to the route-selected local address because siboot's a-Shell
+network check expects the iOS `en0` interface. Upstream updates remain enabled.
 
 ## Pairing requirements
 

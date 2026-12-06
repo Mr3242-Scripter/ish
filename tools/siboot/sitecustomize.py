@@ -21,16 +21,47 @@ def _adapt(module):
     if not _is_ish():
         return
 
-    original_run = module._run
-    module.is_ashell = _is_ish
-    module.app_name = lambda: "iSH"
+    if module.__name__ == "siboot.ashell":
+        original_run = module._run
+        module.is_ashell = _is_ish
+        module.app_name = lambda: "iSH"
 
-    def run(args, timeout=10, data=None):
-        if _is_ish() and args and args[0] == "openurl":
-            args = ["ish-openurl", *args[1:]]
-        return original_run(args, timeout=timeout, data=data)
+        def run(args, timeout=10, data=None):
+            if _is_ish() and args and args[0] == "openurl":
+                args = ["ish-openurl", *args[1:]]
+            return original_run(args, timeout=timeout, data=data)
 
-    module._run = run
+        module._run = run
+        return
+
+    if module.__name__ == "siboot.pairing.netinfo":
+        original_discover = module.discover
+
+        def discover():
+            info = original_discover()
+            wifi = info.get("wifi")
+            if wifi and not str(wifi.get("addr", "")).startswith("10.7."):
+                return info
+
+            # iSH exposes Linux-style interfaces rather than a-Shell's en0.
+            # Use the source address selected by the host's route to a LAN IP.
+            addr = info.get("route") or module.route_address()
+            if addr and not str(addr).startswith("10.7."):
+                mask = "255.255.255.0"
+                info["wifi"] = {
+                    "iface": "route",
+                    "addr": addr,
+                    "mask": mask,
+                    "broadcast": module._broadcast(addr, mask),
+                    "ifindex": 0,
+                }
+                info["how"] = (info.get("how", "") + " + iSH route").strip()
+            else:
+                info["wifi"] = None
+            return info
+
+        module.discover = discover
+        module.wifi_joined = lambda: bool(discover().get("wifi"))
 
 
 class _Loader:
@@ -53,7 +84,7 @@ class _Finder(importlib.abc.MetaPathFinder):
     _siboot_ish_adapter = True
 
     def find_spec(self, fullname, path=None, target=None):
-        if fullname != "siboot.ashell" or not _is_ish():
+        if fullname not in ("siboot.ashell", "siboot.pairing.netinfo") or not _is_ish():
             return None
 
         spec = importlib.machinery.PathFinder.find_spec(fullname, path)

@@ -31,6 +31,28 @@ def main():
             package = Path(temp) / "package" / "siboot"
             package.mkdir(parents=True)
             (package / "__init__.py").write_text("", encoding="utf-8")
+            pairing = package / "pairing"
+            pairing.mkdir()
+            (pairing / "__init__.py").write_text("", encoding="utf-8")
+            (pairing / "netinfo.py").write_text(
+                textwrap.dedent(
+                    '''
+                    def route_address():
+                        return "192.168.1.44"
+
+                    def _broadcast(addr, mask):
+                        return "192.168.1.255"
+
+                    def discover():
+                        return {"wifi": None, "route": route_address(),
+                                "interfaces": [{"name": "eth0"}], "how": "ifconfig"}
+
+                    def wifi_joined():
+                        return False
+                    '''
+                ),
+                encoding="utf-8",
+            )
             (package / "ashell.py").write_text(
                 textwrap.dedent(
                     '''
@@ -62,6 +84,8 @@ def main():
             with zipfile.ZipFile(zip_path, "w") as archive:
                 archive.write(package / "__init__.py", "siboot/__init__.py")
                 archive.write(package / "ashell.py", "siboot/ashell.py")
+                archive.write(pairing / "__init__.py", "siboot/pairing/__init__.py")
+                archive.write(pairing / "netinfo.py", "siboot/pairing/netinfo.py")
 
             bin_dir = Path(temp) / "bin"
             bin_dir.mkdir()
@@ -83,6 +107,14 @@ def main():
             assert ashell._run([sys.executable, "-c", "pass"]) == 0
             assert ashell._run(["openurl", "example-app://open"]) == 0
             assert ashell._run(["siboot-command-that-does-not-exist"]) is None
+
+            from siboot.pairing import netinfo
+
+            assert netinfo.wifi_joined() is True
+            network = netinfo.discover()
+            assert network["wifi"]["iface"] == "route"
+            assert network["wifi"]["addr"] == "192.168.1.44"
+            assert network["wifi"]["broadcast"] == "192.168.1.255"
 
             print("siboot iSH adapter tests passed.")
 
