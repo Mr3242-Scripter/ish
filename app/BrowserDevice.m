@@ -1,4 +1,5 @@
 #import <Foundation/Foundation.h>
+#include "misc.h"
 #import "SceneDelegate.h"
 #include "fs/dev.h"
 #include "kernel/errno.h"
