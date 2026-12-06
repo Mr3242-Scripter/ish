@@ -21,6 +21,9 @@
         try { webkit.messageHandlers.log.postMessage('Terminal JavaScript error: ' + details); } catch (_) {}
         try { webkit.messageHandlers.load.postMessage(null); } catch (_) {}
     }
+    window.reportTerminalError = function(message, error) {
+        report(message, '', 0, 0, error);
+    };
     window.onerror = function(message, source, line, column, error) {
         report(message, source, line, column, error);
         return true;
