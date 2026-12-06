@@ -58,6 +58,7 @@
     self.view.backgroundColor = UIColor.systemBackgroundColor;
 
     WKWebViewConfiguration *configuration = [WKWebViewConfiguration new];
+    configuration.allowsInlineMediaPlayback = YES;
     configuration.allowsPictureInPictureMediaPlayback = YES;
     self.webView = [[WKWebView alloc] initWithFrame:CGRectZero configuration:configuration];
     self.webView.translatesAutoresizingMaskIntoConstraints = NO;
