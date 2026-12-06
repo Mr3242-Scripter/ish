@@ -47,30 +47,6 @@ pbpaste
 Both commands use `/dev/clipboard` and therefore share text with the iOS system pasteboard.
 
 
-## WebAssembly programs
-
-iSH can run WebAssembly modules using the Wasm3 interpreter, compiled for the 32-bit x86 Alpine guest environment. This provides a command-line runtime for WebAssembly modules and many WASI applications; it does not add browser WebAssembly APIs to the shell.
-
-Install the runtime from inside iSH:
-
-```sh
-git clone https://github.com/Mr3242-Scripter/ish.git
-cd ish
-sh tools/install-wasm3.sh
-```
-
-The installer installs the Alpine `build-base` and `git` packages if they are missing, downloads the pinned Wasm3 `v0.9.0` source release, and compiles the interpreter for the current guest architecture.
-
-Run a module with either command:
-
-```sh
-wasm3 program.wasm
-# or
-wasm program.wasm
-```
-
-WASI support depends on the interfaces and WebAssembly features implemented by the Wasm3 version. Modules requiring unsupported WASI calls or proposals will not run. The interpreter is not a JIT compiler, so performance will differ from native programs.
-
 # Hacking
 
 > [!NOTE]  
