@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 import tempfile
 import textwrap
+import zipfile
 
 
 def main():
@@ -27,9 +28,8 @@ def main():
         spec.loader.exec_module(adapter)
 
         with tempfile.TemporaryDirectory() as temp:
-            test_path = temp
-            package = Path(temp) / "siboot"
-            package.mkdir()
+            package = Path(temp) / "package" / "siboot"
+            package.mkdir(parents=True)
             (package / "__init__.py").write_text("", encoding="utf-8")
             (package / "ashell.py").write_text(
                 textwrap.dedent(
@@ -57,6 +57,12 @@ def main():
                 encoding="utf-8",
             )
 
+            # The real siboot package is imported from its versioned ZIP.
+            zip_path = Path(temp) / "siboot.zip"
+            with zipfile.ZipFile(zip_path, "w") as archive:
+                archive.write(package / "__init__.py", "siboot/__init__.py")
+                archive.write(package / "ashell.py", "siboot/ashell.py")
+
             bin_dir = Path(temp) / "bin"
             bin_dir.mkdir()
             helper = bin_dir / "ish-openurl"
@@ -64,7 +70,8 @@ def main():
             helper.chmod(0o755)
             os.environ["PATH"] = str(bin_dir) + os.pathsep + old_path
 
-            sys.path.insert(0, temp)
+            test_path = str(zip_path)
+            sys.path.insert(0, test_path)
             for name in list(sys.modules):
                 if name == "siboot" or name.startswith("siboot."):
                     del sys.modules[name]
