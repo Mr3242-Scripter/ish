@@ -69,6 +69,8 @@ term.eraseToRight = function(count = undefined) {
     if (count === undefined &&
         this.screen_.cursorPosition.column === 0 &&
         !this.screen_.cursorPosition.overflow) {
+        this.findBar.scheduleNotifyChanges(
+            this.scrollbackRows_.length + this.screen_.cursorPosition.row);
         this.screen_.clearCursorRow();
         this.clearCursorOverflow();
         return;
