@@ -300,11 +300,16 @@ dword_t sys_fcntl(fd_t f, dword_t cmd, dword_t arg) {
     switch (cmd) {
         case F_DUPFD_:
             STRACE("fcntl(%d, F_DUPFD, %d)", f, arg);
+            // Reject invalid guest descriptors before f_install_start can assert.
+            if ((fd_t) arg < 0 || arg >= rlimit(RLIMIT_NOFILE_))
+                return _EINVAL;
             fd->refcount++;
             return f_install_start(fd, arg);
 
         case F_DUPFD_CLOEXEC_:
             STRACE("fcntl(%d, F_DUPFD_CLOEXEC, %d)", f, arg);
+            if ((fd_t) arg < 0 || arg >= rlimit(RLIMIT_NOFILE_))
+                return _EINVAL;
             fd->refcount++;
             new_f = f_install_start(fd, arg);
             bit_set(new_f, table->cloexec);
