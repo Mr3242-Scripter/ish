@@ -173,6 +173,7 @@ static inline int sock_flags_from_real(int real) {
 #define SOL_SOCKET_ 1
 
 #define SO_REUSEADDR_ 2
+#define SO_REUSEPORT_ 15
 #define SO_TYPE_ 3
 #define SO_ERROR_ 4
 #define SO_BROADCAST_ 6
@@ -193,6 +194,7 @@ static inline int sock_flags_from_real(int real) {
 #define IP_MTU_DISCOVER_ 10
 #define IP_RECVTTL_ 12
 #define IP_RECVTOS_ 13
+#define IP_BOUND_IF_ 25
 #define TCP_NODELAY_ 1
 #define TCP_DEFER_ACCEPT_ 9
 #define TCP_INFO_ 11
@@ -206,6 +208,7 @@ static inline int sock_opt_to_real(int fake, int level) {
     switch (level) {
         case SOL_SOCKET_: switch (fake) {
             case SO_REUSEADDR_: return SO_REUSEADDR;
+            case SO_REUSEPORT_: return SO_REUSEPORT;
             case SO_TYPE_: return SO_TYPE;
             case SO_ERROR_: return SO_ERROR;
             case SO_BROADCAST_: return SO_BROADCAST;
@@ -232,6 +235,9 @@ static inline int sock_opt_to_real(int fake, int level) {
             case IP_RETOPTS_: return IP_RETOPTS;
             case IP_RECVTTL_: return IP_RECVTTL;
             case IP_RECVTOS_: return IP_RECVTOS;
+#if defined(__APPLE__)
+            case IP_BOUND_IF_: return IP_BOUND_IF;
+#endif
         } break;
         case IPPROTO_IPV6: switch (fake) {
             case IPV6_UNICAST_HOPS_: return IPV6_UNICAST_HOPS;
