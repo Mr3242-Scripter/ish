@@ -2,6 +2,7 @@
 #import "SceneDelegate.h"
 #include "fs/dev.h"
 #include "kernel/errno.h"
+#include "kernel/calls.h"
 #include "kernel/fs.h"
 #include "fs/fd.h"
 
