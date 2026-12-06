@@ -22,7 +22,7 @@
 #include "fs/devices.h"
 
 
-@interface ISHBrowserViewController : UIViewController <WKNavigationDelegate, UITextFieldDelegate>
+@interface ISHBrowserViewController : UIViewController <WKNavigationDelegate, WKUIDelegate, UITextFieldDelegate>
 @property (nonatomic, strong) WKWebView *webView;
 @property (nonatomic, strong) UITextField *addressField;
 @property (nonatomic, strong) UIButton *backButton;
@@ -50,6 +50,7 @@
     self.webView = [[WKWebView alloc] initWithFrame:CGRectZero configuration:configuration];
     self.webView.translatesAutoresizingMaskIntoConstraints = NO;
     self.webView.navigationDelegate = self;
+    self.webView.UIDelegate = self;
     self.webView.allowsBackForwardNavigationGestures = YES;
     [self.view addSubview:self.webView];
 
@@ -209,9 +210,10 @@
     decisionHandler(allowed ? WKNavigationActionPolicyAllow : WKNavigationActionPolicyCancel);
 }
 
-- (void)webView:(WKWebView *)webView createWebViewWithConfiguration:(WKWebViewConfiguration *)configuration forNavigationAction:(WKNavigationAction *)navigationAction windowFeatures:(WKWindowFeatures *)windowFeatures {
+- (WKWebView *)webView:(WKWebView *)webView createWebViewWithConfiguration:(WKWebViewConfiguration *)configuration forNavigationAction:(WKNavigationAction *)navigationAction windowFeatures:(WKWindowFeatures *)windowFeatures {
     if (!navigationAction.targetFrame)
         [webView loadRequest:navigationAction.request];
+    return nil;
 }
 
 @end
