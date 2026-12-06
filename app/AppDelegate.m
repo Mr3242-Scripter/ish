@@ -337,7 +337,6 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
 
     int sibootProfileError = install_or_update_shell_command("/etc/profile.d/ish-siboot.sh",
         "siboot() { /bin/siboot \"$@\"; }\n"
-        "siboot-install() { /bin/siboot-install \"$@\"; }\n");
     if (sibootProfileError < 0)
         NSLog(@"could not install iSH siboot profile: %d", sibootProfileError);
 
