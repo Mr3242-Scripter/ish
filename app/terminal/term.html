@@ -3,5 +3,31 @@
 <meta name="viewport" content="height=device-height, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
 <link rel="stylesheet" href="term.css">
 <div id="terminal"></div>
+<script>
+// Keep startup failures visible even when terminal initialization stops before
+// the normal native.load() handshake installs the WebView.
+(function() {
+    function report(error) {
+        const message = String(error || 'Unknown JavaScript error');
+        const output = document.createElement('pre');
+        output.textContent = 'iSH terminal initialization error:\n' + message;
+        output.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;margin:0;background:#fff;color:#b00020;font:13px monospace;';
+        document.body.replaceChildren(output);
+        try { webkit.messageHandlers.log.postMessage('Terminal JavaScript error: ' + message); } catch (_) {}
+        // If onTerminalReady failed before native.load(), still attach this
+        // diagnostic page so the user can see what failed.
+        try { webkit.messageHandlers.load.postMessage(null); } catch (_) {}
+    }
+    window.addEventListener('error', function(event) {
+        const target = event.target;
+        const detail = event.message || (target && target.src) || 'Script resource failed to load';
+        report(detail + (event.lineno ? ' (line ' + event.lineno + ')' : ''));
+    }, true);
+    window.addEventListener('unhandledrejection', function(event) {
+        const reason = event.reason && (event.reason.stack || event.reason.message) || event.reason;
+        report(reason);
+    });
+})();
+</script>
 <script src="hterm_all.js"></script>
 <script src="term.js"></script>

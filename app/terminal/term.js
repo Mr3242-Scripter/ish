@@ -3,10 +3,12 @@ window.onload = async function() {
     await lib.init();
     window.term = new hterm.Terminal();
 
-    // make everything invisible so as to not be embarrassing
+    // Use a visible system-appearance fallback until native preferences arrive.
+    // TerminalView updates these with the selected iSH palette after load.
+    const fallbackForeground = window.matchMedia('(prefers-color-scheme: dark)').matches ? '#ffffff' : '#000000';
     term.getPrefs().set('background-color', 'transparent');
-    term.getPrefs().set('foreground-color', 'transparent');
-    term.getPrefs().set('cursor-color', 'transparent');
+    term.getPrefs().set('foreground-color', fallbackForeground);
+    term.getPrefs().set('cursor-color', fallbackForeground);
 
     term.getPrefs().set('terminal-encoding', 'iso-2022');
     term.getPrefs().set('enable-resize-status', false);
