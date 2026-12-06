@@ -88,7 +88,7 @@ static int browser_load_wasm(NSString *path, NSString **htmlOut) {
          @"const wasiImports={};for(const namespace of namespaces)wasiImports[namespace]=wasi.wasiImport;"
          @"instance=await WebAssembly.instantiate(module,wasiImports);"
          @"if(typeof instance.exports._start==='function'){const exitCode=wasi.start(instance);stdoutView.textContent+=stdoutDecoder.decode();stderrView.textContent+=stderrDecoder.decode();wasiStarted=true;status.textContent='WASI module exited with code '+exitCode;}"
-         @"else{wasi.initialize(instance);status.textContent='WASI reactor initialized.';}"
+         @"else{wasi.initialize(instance);wasiStarted=true;status.textContent='WASI reactor initialized.';}"
          @"}else{status.textContent='Unsupported imports: '+imports.map(x=>x.module+'.'+x.name+' ('+x.kind+')').join(', ');return;}"
          @"for(const [name,value] of Object.entries(instance.exports)){const row=document.createElement('div');row.className='export';"
          @"const label=document.createElement('strong');label.textContent=name+' ('+(typeof value)+')';row.appendChild(label);"
