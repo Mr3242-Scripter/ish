@@ -344,7 +344,12 @@ retry:
 
     struct fakefs_db *fs = &fd->mount->fakefs;
     db_begin_read(fs);
-    entry->inode = path_get_inode(fs, entry_path);
+    struct ish_stat ishstat;
+    if (!path_read_stat(fs, entry_path, &ishstat, &entry->inode)) {
+        db_commit(fs);
+        goto retry;
+    }
+    entry->type = dirent_type_from_mode(ishstat.mode);
     db_commit(fs);
     // it's quite possible that due to some mishap there's no metadata for this file
     // so just skip this entry, instead of crashing the program, so there's hope for recovery

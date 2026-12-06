@@ -121,8 +121,11 @@ int fd_setflags(struct fd *fd, int flags);
 #define NAME_MAX 255
 struct dir_entry {
     qword_t inode;
+    unsigned char type;
     char name[NAME_MAX + 1];
 };
+
+unsigned char dirent_type_from_mode(mode_t_ mode);
 
 #define LSEEK_SET 0
 #define LSEEK_CUR 1

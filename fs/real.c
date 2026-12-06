@@ -171,6 +171,12 @@ int realfs_readdir(struct fd *fd, struct dir_entry *entry) {
             return 0;
     }
     entry->inode = dirent->d_ino;
+    entry->type = dirent->d_type;
+    if (entry->type == DT_UNKNOWN) {
+        struct stat statbuf;
+        if (fstatat(fd->real_fd, dirent->d_name, &statbuf, AT_SYMLINK_NOFOLLOW) == 0)
+            entry->type = dirent_type_from_mode(statbuf.st_mode);
+    }
     strcpy(entry->name, dirent->d_name);
     return 1;
 }
