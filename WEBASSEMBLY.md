@@ -11,7 +11,7 @@ The runner reads the module from the iSH filesystem and opens a browser view.
 ## Supported modules
 
 - Modules with no imports can be instantiated directly by WebKit. Their exported functions are shown in the runner and can be called from its interface.
-- Modules importing `wasi_snapshot_preview1` or `wasi_unstable` use the browser WASI shim `@bjorn3/browser_wasi_shim` version `0.4.2`. WASI stdout and stderr are shown in the browser view.
+- Modules importing `wasi_snapshot_preview1` or `wasi_unstable` use the browser WASI shim `@bjorn3/browser_wasi_shim` version `0.4.2`. WASI command modules and reactor modules are initialized in the browser view, with stdout and stderr displayed.
 - Ordinary web applications can use WebAssembly through the existing `internalbrowser https://example.com` command and WebKit.
 
 ## Current limitations
