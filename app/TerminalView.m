@@ -658,8 +658,12 @@ static const char *metaKeys = "abcdefghijklmnopqrstuvwxyz0123456789-=[]\\;',./";
 - (void)pressesBegan:(NSSet<UIPress *> *)presses withEvent:(UIPressesEvent *)event {
     if (@available(iOS 13.4, *)) {
         UIKey *key = presses.anyObject.key;
+        // AltGr symbols must take precedence over Option-to-Escape mappings.
+        // On German layouts, AltGr+7/8/9/0/ß produces {}, [], and \\.
+        BOOL isAltGrSymbol = key.characters.length == 1 &&
+            [@"{}[]\\" containsString:key.characters];
         if (key != nil &&
-            UserPreferences.shared.optionMapping == OptionMapNone &&
+            (UserPreferences.shared.optionMapping == OptionMapNone || isAltGrSymbol) &&
             (key.modifierFlags & UIKeyModifierAlternate) &&
             key.characters.length > 0 &&
             ![key.characters isEqualToString:key.charactersIgnoringModifiers] &&
