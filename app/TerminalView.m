@@ -566,7 +566,7 @@ static const char *metaKeys = "abcdefghijklmnopqrstuvwxyz0123456789-=[]\\;',./";
         return _keyCommands;
     _keyCommands = [NSMutableArray new];
     [self addKeys:controlKeys withModifiers:UIKeyModifierControl];
-    for (NSString *specialKey in @[UIKeyInputEscape, @"\\t"]) {
+    for (NSString *specialKey in @[UIKeyInputEscape, @"\t"]) {
         [self addKey:specialKey withModifiers:0];
     }
     NSArray<NSString *> *navKeys = @[UIKeyInputUpArrow, UIKeyInputDownArrow, UIKeyInputLeftArrow, UIKeyInputRightArrow,
