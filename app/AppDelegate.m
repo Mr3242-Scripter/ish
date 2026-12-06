@@ -200,21 +200,13 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
     int helpCommandError = install_or_update_shell_command("/bin/ish-help",
         "#!/bin/sh\n"
         "cat <<'EOF'\n"
-        "iSH built-in commands and integrations\n"
-        "  pbcopy [TEXT]          Copy TEXT, or copy standard input until Ctrl-D\n"
-        "  pbpaste                Print the current iOS clipboard\n"
-        "  internalbrowser URL    Open an HTTP(S) URL in iSH's built-in browser\n"
-        "  wasm FILE.wasm         Load a WebAssembly module in the built-in browser\n"
-        "  cat /dev/clipboard     Read the iOS clipboard device\n"
-        "  cat /dev/location      Read the latest device coordinates (may wait for GPS)\n"
-        "  echo URL > /dev/browser Open a URL in the built-in browser\n"
-        "\n"
-        "Examples:\n"
-        "  printf 'hello' | pbcopy\n"
-        "  pbcopy 'hello'\n"
-        "  pbpaste\n"
-        "  internalbrowser https://example.com\n"
-        "  wasm ./module.wasm\n"
+        "iSH built-in commands\n"
+        "help\n"
+        "ish-help\n"
+        "pbcopy\n"
+        "pbpaste\n"
+        "internalbrowser\n"
+        "wasm\n"
         "EOF\n");
     if (helpCommandError < 0)
         NSLog(@"could not install iSH help command: %d", helpCommandError);
