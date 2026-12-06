@@ -161,12 +161,42 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
         NSLog(@"could not install wasm command: %d", wasmCommandError);
 
     // Provide familiar clipboard commands through the existing iOS pasteboard device.
-    int clipboardCommandError = install_shell_command("/bin/pbcopy", "#!/bin/sh\nexec cat > /dev/clipboard\n");
+    // Arguments are copied immediately; with no arguments, pbcopy reads stdin until EOF
+    // (Ctrl-D in an interactive shell), matching the usual macOS command behavior.
+    int clipboardCommandError = install_shell_command("/bin/pbcopy",
+        "#!/bin/sh\n"
+        "if [ \"$#\" -gt 0 ]; then\n"
+        "    printf '%s' \"$*\" > /dev/clipboard\n"
+        "else\n"
+        "    cat > /dev/clipboard\n"
+        "fi\n");
     if (clipboardCommandError < 0)
         NSLog(@"could not install pbcopy: %d", clipboardCommandError);
-    clipboardCommandError = install_shell_command("/bin/pbpaste", "#!/bin/sh\nexec cat /dev/clipboard\n");
+    clipboardCommandError = install_shell_command("/bin/pbpaste", "#!/bin/sh\ncat /dev/clipboard\n");
     if (clipboardCommandError < 0)
         NSLog(@"could not install pbpaste: %d", clipboardCommandError);
+
+    int helpCommandError = install_shell_command("/bin/ish-help",
+        "#!/bin/sh\n"
+        "cat <<'EOF'\n"
+        "iSH built-in commands and integrations\n"
+        "  pbcopy [TEXT]          Copy TEXT, or copy standard input until Ctrl-D\n"
+        "  pbpaste                Print the current iOS clipboard\n"
+        "  internalbrowser URL    Open an HTTP(S) URL in iSH's built-in browser\n"
+        "  wasm FILE.wasm         Load a WebAssembly module in the built-in browser\n"
+        "  cat /dev/clipboard     Read the iOS clipboard device\n"
+        "  cat /dev/location      Read the latest device coordinates (may wait for GPS)\n"
+        "  echo URL > /dev/browser Open a URL in the built-in browser\n"
+        "\\n"
+        "Examples:\n"
+        "  printf 'hello' | pbcopy\n"
+        "  pbcopy 'hello'\n"
+        "  pbpaste\n"
+        "  internalbrowser https://example.com\n"
+        "  wasm ./module.wasm\n"
+        "EOF\n");
+    if (helpCommandError < 0)
+        NSLog(@"could not install iSH help command: %d", helpCommandError);
 
     err = dyn_dev_register(&location_dev, DEV_CHAR, DYN_DEV_MAJOR, DEV_LOCATION_MINOR);
     if (err != 0)
