@@ -28,7 +28,7 @@ static int browser_load_wasm(NSString *path, NSString **htmlOut) {
     if (IS_ERR(wasm))
         return (int) PTR_ERR(wasm);
 
-    NSMutableData *moduleData = [NSMutableData data];
+    if (wasm->ops == NULL || wasm->ops->read == NULL) {\n        fd_close(wasm);\n        return _EINVAL;\n    }\n\n    NSMutableData *moduleData = [NSMutableData data];
     unsigned char buffer[16384];
     const size_t maxModuleSize = 32 * 1024 * 1024;
     int err = 0;
@@ -55,28 +55,28 @@ static int browser_load_wasm(NSString *path, NSString **htmlOut) {
     NSString *encodedModule = [moduleData base64EncodedStringWithOptions:0];
     *htmlOut = [NSString stringWithFormat:
         @"<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'>"
-         "<title>iSH WebAssembly</title><style>"
-         "body{font:15px -apple-system;padding:18px;background:#111827;color:#f9fafb}"
-         "button,input{font:inherit;padding:8px;margin:4px;border-radius:6px}"
-         "button{background:#2563eb;color:white;border:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#1f2937;padding:12px;border-radius:8px}"
-         ".muted{color:#9ca3af}.export{border-top:1px solid #374151;padding:10px 0}"
-         "</style></head><body><h2>WebAssembly module</h2>"
-         "<p class='muted'>Loaded from the iSH filesystem. Select an exported function to execute it.</p>"
-         "<pre id='status'>Loading module…</pre><div id='exports'></div>"
-         "<script>(async()=>{const status=document.getElementById('status');const root=document.getElementById('exports');"
-         "try{const bytes=Uint8Array.from(atob('%@'),c=>c.charCodeAt(0));"
-         "const module=await WebAssembly.compile(bytes);const imports=WebAssembly.Module.imports(module);"
-         "if(imports.length){status.textContent='This module requires imports that this browser runner does not provide:\\n'+imports.map(x=>x.module+'.'+x.name+' ('+x.kind+')').join('\\n');return;}"
-         "const instance=await WebAssembly.instantiate(module,{});status.textContent='Module loaded successfully.';"
-         "for(const [name,value] of Object.entries(instance.exports)){const row=document.createElement('div');row.className='export';"
-         "const label=document.createElement('strong');label.textContent=name+' ('+(typeof value)+')';row.appendChild(label);"
-         "if(typeof value==='function'){const args=document.createElement('div');"
-         "for(let i=0;i<value.length;i++){const input=document.createElement('input');input.type='number';input.step='any';input.placeholder='Argument '+(i+1);args.appendChild(input);}"
-         "row.appendChild(args);const run=document.createElement('button');run.textContent=name==='_start'?'Run module':'Call '+name;"
-         "run.onclick=()=>{try{const result=value(...Array.from(args.querySelectorAll('input')).map(x=>Number(x.value||0)));"
-         "status.textContent=name+' returned: '+String(result);}catch(error){status.textContent=name+' failed: '+error;}};row.appendChild(run);"
-         "}else{const output=document.createElement('pre');try{output.textContent=String(value.value??value);}catch(e){output.textContent=String(value);}row.appendChild(output);}"
-         "root.appendChild(row);}}catch(error){status.textContent='WebAssembly error: '+error;}})();</script></body></html>", encodedModule];
+         @"<title>iSH WebAssembly</title><style>"
+         @"body{font:15px -apple-system;padding:18px;background:#111827;color:#f9fafb}"
+         @"button,input{font:inherit;padding:8px;margin:4px;border-radius:6px}"
+         @"button{background:#2563eb;color:white;border:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#1f2937;padding:12px;border-radius:8px}"
+         @".muted{color:#9ca3af}.export{border-top:1px solid #374151;padding:10px 0}"
+         @"</style></head><body><h2>WebAssembly module</h2>"
+         @"<p class='muted'>Loaded from the iSH filesystem. Select an exported function to execute it.</p>"
+         @"<pre id='status'>Loading module…</pre><div id='exports'></div>"
+         @"<script>(async()=>{const status=document.getElementById('status');const root=document.getElementById('exports');"
+         @"try{const bytes=Uint8Array.from(atob('%@'),c=>c.charCodeAt(0));"
+         @"const module=await WebAssembly.compile(bytes);const imports=WebAssembly.Module.imports(module);"
+         @"if(imports.length){status.textContent='This module requires imports that this browser runner does not provide:\\n'+imports.map(x=>x.module+'.'+x.name+' ('+x.kind+')').join('\\n');return;}"
+         @"const instance=await WebAssembly.instantiate(module,{});status.textContent='Module loaded successfully.';"
+         @"for(const [name,value] of Object.entries(instance.exports)){const row=document.createElement('div');row.className='export';"
+         @"const label=document.createElement('strong');label.textContent=name+' ('+(typeof value)+')';row.appendChild(label);"
+         @"if(typeof value==='function'){const args=document.createElement('div');"
+         @"for(let i=0;i<value.length;i++){const input=document.createElement('input');input.type='number';input.step='any';input.placeholder='Argument '+(i+1);args.appendChild(input);}"
+         @"row.appendChild(args);const run=document.createElement('button');run.textContent=name==='_start'?'Run module':'Call '+name;"
+         @"run.onclick=()=>{try{const result=value(...Array.from(args.querySelectorAll('input')).map(x=>Number(x.value||0)));"
+         @"status.textContent=name+' returned: '+String(result);}catch(error){status.textContent=name+' failed: '+error;}};row.appendChild(run);"
+         @"}else{const output=document.createElement('pre');try{output.textContent=String(value.value??value);}catch(e){output.textContent=String(value);}row.appendChild(output);}"
+         @"root.appendChild(row);}}catch(error){status.textContent='WebAssembly error: '+error;}})();</script></body></html>", encodedModule];
     return 0;
 }
 
@@ -97,7 +97,7 @@ static int browser_close(struct fd *fd) {
         dispatch_async(dispatch_get_main_queue(), ^{
             [[NSNotificationCenter defaultCenter] postNotificationName:@"ISHOpenBrowserURLNotification"
                                                                 object:target
-                                                              userInfo:@{@ "html": html}];
+                                                              userInfo:@{@"html": html}];
         });
         return 0;
     }
