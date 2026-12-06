@@ -30,7 +30,12 @@ static int browser_load_wasm(NSString *path, NSString **htmlOut) {
     if (IS_ERR(wasm))
         return (int) PTR_ERR(wasm);
 
-    if (wasm->ops == NULL || wasm->ops->read == NULL) {\n        fd_close(wasm);\n        return _EINVAL;\n    }\n\n    NSMutableData *moduleData = [NSMutableData data];
+    if (wasm->ops == NULL || wasm->ops->read == NULL) {
+        fd_close(wasm);
+        return _EINVAL;
+    }
+
+    NSMutableData *moduleData = [NSMutableData data];
     unsigned char buffer[16384];
     const size_t maxModuleSize = 32 * 1024 * 1024;
     int err = 0;

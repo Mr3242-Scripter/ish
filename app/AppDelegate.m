@@ -147,16 +147,16 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
         NSLog(@"could not install internalbrowser: %d", browserCommandError);
 
     int wasmCommandError = install_shell_command("/bin/wasm",
-        "#!/bin/sh\\n"
-        "if [ \\"$#\\" -ne 1 ]; then\\n"
-        "    echo \\"usage: wasm FILE.wasm\\" >&2\\n"
-        "    exit 2\\n"
-        "fi\\n"
-        "if [ ! -f \\"$1\\" ]; then\\n"
-        "    echo \\"wasm: file not found: $1\\" >&2\\n"
-        "    exit 1\\n"
-        "fi\\n"
-        "printf 'wasm:%s' \\"$1\\" > /dev/browser\\n");
+        "#!/bin/sh\n"
+        "if [ \"$#\" -ne 1 ]; then\n"
+        "    echo \"usage: wasm FILE.wasm\" >&2\n"
+        "    exit 2\n"
+        "fi\n"
+        "if [ ! -f \"$1\" ]; then\n"
+        "    echo \"wasm: file not found: $1\" >&2\n"
+        "    exit 1\n"
+        "fi\n"
+        "printf 'wasm:%s' \"$1\" > /dev/browser\n");
     if (wasmCommandError < 0)
         NSLog(@"could not install wasm command: %d", wasmCommandError);
 
