@@ -6,6 +6,7 @@
 //
 
 #import "Terminal.h"
+#import "UIApplication+OpenURL.h"
 #import "DelayedUITask.h"
 #import "UserPreferences.h"
 #include "LinuxInterop.h"
@@ -102,6 +103,7 @@ static NSMapTable<NSUUID *, Terminal *> *terminalsByUUID;
         [config.userContentController addScriptMessageHandler:self name:@"sendInput"];
         [config.userContentController addScriptMessageHandler:self name:@"resize"];
         [config.userContentController addScriptMessageHandler:self name:@"propUpdate"];
+        [config.userContentController addScriptMessageHandler:self name:@"openLink"];
         // Make the web view really big so that if a program tries to write to the terminal before it's displayed, the text probably won't wrap too badly.
         CGRect webviewSize = CGRectMake(0, 0, 10000, 10000);
         _webView = [[CustomWebView alloc] initWithFrame:webviewSize configuration:config];
@@ -147,6 +149,15 @@ static NSMapTable<NSUUID *, Terminal *> *terminalsByUUID;
         [self syncWindowSize];
     } else if ([message.name isEqualToString:@"propUpdate"]) {
         [self setValue:message.body[1] forKey:message.body[0]];
+    } else if ([message.name isEqualToString:@"openLink"]) {
+        if (![message.body isKindOfClass:NSString.class])
+            return;
+        NSURLComponents *components = [NSURLComponents componentsWithString:message.body];
+        NSString *scheme = components.scheme.lowercaseString;
+        if (([scheme isEqualToString:@"http"] || [scheme isEqualToString:@"https"]) &&
+            components.host.length > 0 && components.URL != nil) {
+            [UIApplication openURL:components.URL.absoluteString];
+        }
     }
 }
 
