@@ -188,6 +188,7 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
         "if [ \"$#\" -gt 0 ]; then\n"
         "    printf '%s' \"$*\" > /dev/clipboard\n"
         "else\n"
+        "    if [ -t 0 ]; then echo 'pbcopy: provide TEXT or pipe input (for example: echo hello | pbcopy)' >&2; exit 2; fi\n"
         "    cat > /dev/clipboard\n"
         "fi\n");
     if (clipboardCommandError < 0)
@@ -207,7 +208,7 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
         "  cat /dev/clipboard     Read the iOS clipboard device\n"
         "  cat /dev/location      Read the latest device coordinates (may wait for GPS)\n"
         "  echo URL > /dev/browser Open a URL in the built-in browser\n"
-        "\\n"
+        "\n"
         "Examples:\n"
         "  printf 'hello' | pbcopy\n"
         "  pbcopy 'hello'\n"
