@@ -59,6 +59,26 @@ static int install_shell_command(const char *path, const char *contents) {
 }
 
 
+static int install_or_update_shell_command(const char *path, const char *contents) {
+    struct fd *fd = generic_open(path, O_WRONLY_ | O_CREAT_ | O_TRUNC_, 0755);
+    if (IS_ERR(fd))
+        return (int) PTR_ERR(fd);
+
+    size_t length = strlen(contents);
+    size_t written = 0;
+    int err = 0;
+    while (written < length) {
+        ssize_t result = fd->ops->write(fd, contents + written, length - written);
+        if (result <= 0) {
+            err = result < 0 ? (int) result : _EIO;
+            break;
+        }
+        written += (size_t) result;
+    }
+    fd_close(fd);
+    return err;
+}
+
 #if ISH_LINUX
 #import "LinuxInterop.h"
 #endif
@@ -163,7 +183,7 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
     // Provide familiar clipboard commands through the existing iOS pasteboard device.
     // Arguments are copied immediately; with no arguments, pbcopy reads stdin until EOF
     // (Ctrl-D in an interactive shell), matching the usual macOS command behavior.
-    int clipboardCommandError = install_shell_command("/bin/pbcopy",
+    int clipboardCommandError = install_or_update_shell_command("/bin/pbcopy",
         "#!/bin/sh\n"
         "if [ \"$#\" -gt 0 ]; then\n"
         "    printf '%s' \"$*\" > /dev/clipboard\n"
@@ -172,11 +192,11 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
         "fi\n");
     if (clipboardCommandError < 0)
         NSLog(@"could not install pbcopy: %d", clipboardCommandError);
-    clipboardCommandError = install_shell_command("/bin/pbpaste", "#!/bin/sh\ncat /dev/clipboard\n");
+    clipboardCommandError = install_or_update_shell_command("/bin/pbpaste", "#!/bin/sh\ncat /dev/clipboard\n");
     if (clipboardCommandError < 0)
         NSLog(@"could not install pbpaste: %d", clipboardCommandError);
 
-    int helpCommandError = install_shell_command("/bin/ish-help",
+    int helpCommandError = install_or_update_shell_command("/bin/ish-help",
         "#!/bin/sh\n"
         "cat <<'EOF'\n"
         "iSH built-in commands and integrations\n"
@@ -197,6 +217,10 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
         "EOF\n");
     if (helpCommandError < 0)
         NSLog(@"could not install iSH help command: %d", helpCommandError);
+    int helpProfileError = install_or_update_shell_command("/etc/profile.d/ish-help.sh",
+        "help() { /bin/ish-help \"$@\"; }\n");
+    if (helpProfileError < 0)
+        NSLog(@"could not install iSH help profile: %d", helpProfileError);
 
     err = dyn_dev_register(&location_dev, DEV_CHAR, DYN_DEV_MAJOR, DEV_LOCATION_MINOR);
     if (err != 0)
