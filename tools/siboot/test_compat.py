@@ -44,7 +44,8 @@ def main():
                         return "192.168.1.255"
 
                     def discover():
-                        return {"wifi": None, "route": route_address(),
+                        return {"wifi": {"iface": "eth0", "addr": "10.0.2.15"},
+                                "route": route_address(),
                                 "interfaces": [{"name": "eth0"}], "how": "ifconfig"}
 
                     def wifi_joined():

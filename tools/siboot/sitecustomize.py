@@ -40,11 +40,10 @@ def _adapt(module):
         def discover():
             info = original_discover()
             wifi = info.get("wifi")
-            if wifi and not str(wifi.get("addr", "")).startswith("10.7."):
-                return info
 
             # iSH exposes Linux-style interfaces rather than a-Shell's en0.
-            # Use the source address selected by the host's route to a LAN IP.
+            # Prefer the source address selected by the host's route to a LAN IP;
+            # an emulated eth0 address may not be the address iOS actually uses.
             addr = info.get("route") or module.route_address()
             if addr and not str(addr).startswith("10.7."):
                 mask = "255.255.255.0"
@@ -56,7 +55,7 @@ def _adapt(module):
                     "ifindex": 0,
                 }
                 info["how"] = (info.get("how", "") + " + iSH route").strip()
-            else:
+            elif not (wifi and not str(wifi.get("addr", "")).startswith("10.7.")):
                 info["wifi"] = None
             return info
 
