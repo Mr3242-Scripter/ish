@@ -7,7 +7,7 @@ on:
 
 jobs:
   upload-build:
-    if: github.repository == 'ish-app/ish'
+    if: github.repository == 'Mr3242-Scripter/ish'
     runs-on: macos-26
     timeout-minutes: 720
     steps:
