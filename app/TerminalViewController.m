@@ -489,9 +489,10 @@
 
     [self.bar insertArrangedSubview:scrollView atIndex:4];
 
-    NSArray<NSString *> *characters = @[@"|", @"/", @"\\", @"~", @"_", @"-", @":", @";", @"&", @"$", @"*", @"#"];
+    NSArray<NSString *> *characters = @[@"|", @"/", @"\\", @"~", @"_", @"-", @":", @";", @"&", @"$", @"*", @"#", @"'", @"\"", @"(", @")", @"=", @"<", @">"];
     for (NSString *character in characters) {
         UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
+        button.translatesAutoresizingMaskIntoConstraints = NO;
         [button setTitle:character forState:UIControlStateNormal];
         button.accessibilityLabel = [NSString stringWithFormat:@"Insert %@", character];
         button.titleLabel.font = [UIFont monospacedSystemFontOfSize:18 weight:UIFontWeightRegular];
