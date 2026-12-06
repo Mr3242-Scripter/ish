@@ -36,6 +36,12 @@ jobs:
       - name: Test
         if: matrix.kernel == 'ish'
         run: ninja -C build test
+      - name: Test siboot iSH adapter
+        if: matrix.kernel == 'ish'
+        run: |
+          python3 tools/siboot/test_compat.py
+          python3 -m py_compile tools/siboot/sitecustomize.py tools/siboot/test_compat.py
+          sh -n tools/siboot/install.sh
 
   build-mac:
     runs-on: macos-26
