@@ -1,28 +1,52 @@
 hterm.defaultStorage = new lib.Storage.Memory();
 window.onload = async function() {
-    await lib.init();
-    window.term = new hterm.Terminal();
+    let stage = 'initializing hterm library';
+    try {
+        await lib.init();
+        stage = 'creating hterm terminal';
+        window.term = new hterm.Terminal();
 
-    // Use a visible system-appearance fallback until native preferences arrive.
-    // TerminalView updates these with the selected iSH palette after load.
-    const fallbackForeground = window.matchMedia('(prefers-color-scheme: dark)').matches ? '#ffffff' : '#000000';
-    term.getPrefs().set('background-color', 'transparent');
-    term.getPrefs().set('foreground-color', fallbackForeground);
-    term.getPrefs().set('cursor-color', fallbackForeground);
 
-    term.getPrefs().set('terminal-encoding', 'iso-2022');
-    term.getPrefs().set('enable-resize-status', false);
-    term.getPrefs().set('copy-on-select', false);
-    term.getPrefs().set('enable-clipboard-notice', false);
-    term.getPrefs().set('user-css-text', termCss);
-    term.getPrefs().set('screen-padding-size', 4);
-    // Creating and preloading the <audio> element for this sometimes hangs WebKit on iOS 16 for some reason. Can be most easily reproduced by resetting a simulator and starting the app. System logs show Fig hanging while trying to do work.
-    term.getPrefs().set('audible-bell-sound', '');
-    // Match xterm: on the alternate screen, wheel scrolling sends arrow keys.
-    term.getPrefs().set('scroll-wheel-may-send-arrow-keys', true);
+        // Use a visible system-appearance fallback until native preferences arrive.
+        // TerminalView updates these with the selected iSH palette after load.
+        const fallbackForeground = window.matchMedia('(prefers-color-scheme: dark)').matches ? '#ffffff' : '#000000';
+        const setPreference = (name, value) => {
+            stage = 'setting hterm preference "' + name + '"';
+            term.getPrefs().set(name, value);
+        };
+        setPreference('background-color', 'transparent');
+        setPreference('foreground-color', fallbackForeground);
+        setPreference('cursor-color', fallbackForeground);
+        setPreference('terminal-encoding', 'iso-2022');
+        setPreference('enable-resize-status', false);
+        setPreference('copy-on-select', false);
+        setPreference('enable-clipboard-notice', false);
+        setPreference('user-css-text', termCss);
+        setPreference('screen-padding-size', 4);
+        // Creating and preloading the <audio> element for this sometimes hangs WebKit on iOS 16.
+        setPreference('audible-bell-sound', '');
+        // Match xterm: on the alternate screen, wheel scrolling sends arrow keys.
+        setPreference('scroll-wheel-may-send-arrow-keys', true);
 
-    term.onTerminalReady = onTerminalReady;
-    term.decorate(document.getElementById('terminal'));
+        stage = 'registering terminal-ready callback';
+        term.onTerminalReady = () => {
+            try {
+                onTerminalReady();
+            } catch (error) {
+                if (window.reportTerminalError)
+                    window.reportTerminalError('Terminal initialization failed during onTerminalReady', error);
+                else
+                    throw error;
+            }
+        };
+        stage = 'decorating terminal';
+        term.decorate(document.getElementById('terminal'));
+    } catch (error) {
+        if (window.reportTerminalError)
+            window.reportTerminalError('Terminal initialization failed during ' + stage, error);
+        else
+            throw error;
+    }
 };
 
 var termCss = `
