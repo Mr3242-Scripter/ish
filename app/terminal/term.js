@@ -107,7 +107,8 @@ exports.getSize = () => [term.screenSize.width, term.screenSize.height];
 
 // selection, copying
 term.scrollPort_.screen_.contentEditable = false;
-// Native TerminalView applies focus after its delayed message handlers are installed.
+term.blur();
+term.focus();
 exports.copy = () => term.copySelectionToClipboard();
 
 // focus
@@ -213,5 +214,6 @@ exports.setUserGesture = () => term.accessibilityReader_.hasUserGesture = true;
 hterm.openUrl = (url) => native.openLink(url);
 
 native.load();
+native.syncFocus();
 
 }

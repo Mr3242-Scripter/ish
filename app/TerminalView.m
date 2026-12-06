@@ -106,16 +106,17 @@ struct rowcol {
     }
 }
 
-static NSString *const HANDLERS[] = {@"syncFocus", @"focus", @"newScrollHeight", @"newScrollTop"};
-
 - (void)setTerminal:(Terminal *)terminal {
     if (_terminal) {
+        [[NSNotificationCenter defaultCenter] removeObserver:self name:@"ISHNativeTerminalMessageNotification" object:_terminal];
         [_terminal removeObserver:self forKeyPath:@"loaded"];
         [_terminal removeObserver:self forKeyPath:@"applicationScroll"];
         [self uninstallTerminalView];
     }
 
     _terminal = terminal;
+    if (_terminal)
+        [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(handleTerminalMessageNotification:) name:@"ISHNativeTerminalMessageNotification" object:_terminal];
     [_terminal addObserver:self forKeyPath:@"loaded" options:NSKeyValueObservingOptionInitial context:nil];
     [_terminal addObserver:self forKeyPath:@"applicationScroll" options:NSKeyValueObservingOptionInitial context:nil];
     if (_terminal.loaded)
@@ -136,10 +137,6 @@ static NSString *const HANDLERS[] = {@"syncFocus", @"focus", @"newScrollHeight",
     webView.scrollView.delaysContentTouches = NO;
     webView.scrollView.canCancelContentTouches = NO;
     webView.scrollView.panGestureRecognizer.enabled = NO;
-    id <WKScriptMessageHandler> handler = [[WeakScriptMessageHandler alloc] initWithHandler:self];
-    for (int i = 0; i < sizeof(HANDLERS)/sizeof(HANDLERS[0]); i++) {
-        [webView.configuration.userContentController addScriptMessageHandler:handler name:HANDLERS[i]];
-    }
     webView.frame = self.bounds;
     self.opaque = webView.opaque = NO;
     webView.backgroundColor = UIColor.clearColor;
@@ -162,9 +159,6 @@ static NSString *const HANDLERS[] = {@"syncFocus", @"focus", @"newScrollHeight",
 
     [_terminal.webView removeFromSuperview];
     self.scrollbarView.contentView = nil;
-    for (int i = 0; i < sizeof(HANDLERS)/sizeof(HANDLERS[0]); i++) {
-        [_terminal.webView.configuration.userContentController removeScriptMessageHandlerForName:HANDLERS[i]];
-    }
     _terminal.enableVoiceOverAnnounce = NO;
 }
 
@@ -281,21 +275,28 @@ static NSString *const HANDLERS[] = {@"syncFocus", @"focus", @"newScrollHeight",
     }
 }
 
-- (void)userContentController:(WKUserContentController *)userContentController didReceiveScriptMessage:(WKScriptMessage *)message {
-    if ([message.name isEqualToString:@"syncFocus"]) {
+- (void)handleTerminalMessage:(NSString *)name body:(id)body {
+    if ([name isEqualToString:@"syncFocus"]) {
         self.terminalFocused = self.terminalFocused;
-    } else if ([message.name isEqualToString:@"focus"]) {
-        if (!self.isFirstResponder) {
+    } else if ([name isEqualToString:@"focus"]) {
+        if (!self.isFirstResponder)
             [self becomeFirstResponder];
-        }
-    } else if ([message.name isEqualToString:@"newScrollHeight"]) {
-        self.scrollbarView.contentSize = CGSizeMake(0, [message.body doubleValue]);
-    } else if ([message.name isEqualToString:@"newScrollTop"]) {
-        CGFloat newOffset = [message.body doubleValue];
+    } else if ([name isEqualToString:@"newScrollHeight"]) {
+        self.scrollbarView.contentSize = CGSizeMake(0, [body doubleValue]);
+    } else if ([name isEqualToString:@"newScrollTop"]) {
+        CGFloat newOffset = [body doubleValue];
         if (self.scrollbarView.contentOffset.y == newOffset)
             return;
         [self.scrollbarView setContentOffset:CGPointMake(0, newOffset) animated:NO];
     }
+}
+
+- (void)handleTerminalMessageNotification:(NSNotification *)notification {
+    [self handleTerminalMessage:notification.userInfo[@"name"] body:notification.userInfo[@"body"]];
+}
+
+- (void)userContentController:(WKUserContentController *)userContentController didReceiveScriptMessage:(WKScriptMessage *)message {
+    [self handleTerminalMessage:message.name body:message.body];
 }
 
 - (void)scrollViewDidScroll:(UIScrollView *)scrollView {

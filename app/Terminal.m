@@ -104,6 +104,11 @@ static NSMapTable<NSUUID *, Terminal *> *terminalsByUUID;
         [config.userContentController addScriptMessageHandler:self name:@"resize"];
         [config.userContentController addScriptMessageHandler:self name:@"propUpdate"];
         [config.userContentController addScriptMessageHandler:self name:@"openLink"];
+        // Register every JavaScript-to-native terminal handler before the page can become ready.
+        [config.userContentController addScriptMessageHandler:self name:@"syncFocus"];
+        [config.userContentController addScriptMessageHandler:self name:@"focus"];
+        [config.userContentController addScriptMessageHandler:self name:@"newScrollHeight"];
+        [config.userContentController addScriptMessageHandler:self name:@"newScrollTop"];
         // Make the web view really big so that if a program tries to write to the terminal before it's displayed, the text probably won't wrap too badly.
         CGRect webviewSize = CGRectMake(0, 0, 10000, 10000);
         _webView = [[CustomWebView alloc] initWithFrame:webviewSize configuration:config];
@@ -151,6 +156,14 @@ static NSMapTable<NSUUID *, Terminal *> *terminalsByUUID;
         [self syncWindowSize];
     } else if ([message.name isEqualToString:@"propUpdate"]) {
         [self setValue:message.body[1] forKey:message.body[0]];
+    } else if ([message.name isEqualToString:@"syncFocus"] ||
+               [message.name isEqualToString:@"focus"] ||
+               [message.name isEqualToString:@"newScrollHeight"] ||
+               [message.name isEqualToString:@"newScrollTop"]) {
+        // Forward view-specific messages without making handler registration depend on view installation timing.
+        [[NSNotificationCenter defaultCenter] postNotificationName:@"ISHNativeTerminalMessageNotification"
+                                                            object:self
+                                                          userInfo:@{@"name": message.name, @"body": message.body ?: NSNull.null}];
     } else if ([message.name isEqualToString:@"openLink"]) {
         if (![message.body isKindOfClass:NSString.class])
             return;
