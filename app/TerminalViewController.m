@@ -51,6 +51,7 @@
 
 @property BOOL ignoreKeyboardMotion;
 @property (nonatomic) BOOL hasExternalKeyboard;
+@property (nonatomic) UIStackView *quickSymbolsStack;
 
 @end
 
@@ -336,6 +337,9 @@
         for (UIControl *control in self.barControls) {
             control.tintColor = tintColor;
         }
+        for (UIButton *button in self.quickSymbolsStack.arrangedSubviews) {
+            button.tintColor = tintColor;
+        }
     }];
     UIView *oldBarView = self.termView.inputAccessoryView;
     if (UserPreferences.shared.hideExtraKeysWithExternalKeyboard && self.hasExternalKeyboard) {
@@ -467,6 +471,7 @@
     [scrollView setContentCompressionResistancePriority:UILayoutPriorityDefaultLow forAxis:UILayoutConstraintAxisHorizontal];
 
     UIStackView *symbols = [UIStackView new];
+    self.quickSymbolsStack = symbols;
     symbols.translatesAutoresizingMaskIntoConstraints = NO;
     symbols.axis = UILayoutConstraintAxisHorizontal;
     symbols.alignment = UIStackViewAlignmentFill;
@@ -488,6 +493,7 @@
     for (NSString *character in characters) {
         UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
         [button setTitle:character forState:UIControlStateNormal];
+        button.accessibilityLabel = [NSString stringWithFormat:@"Insert %@", character];
         button.titleLabel.font = [UIFont monospacedSystemFontOfSize:18 weight:UIFontWeightRegular];
         button.tintColor = self.infoButton.tintColor;
         [button.widthAnchor constraintEqualToConstant:27].active = YES;
