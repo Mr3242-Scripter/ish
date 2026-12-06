@@ -19,7 +19,7 @@ For the current status of the project, check the issues tab, and the commit logs
 - [TestFlight beta](https://testflight.apple.com/join/97i7KM8O)
 - [Discord server](https://discord.gg/HFAXj44)
 - [Wiki with help and tutorials](https://github.com/ish-app/ish/wiki)
-- [READMEÃÂ¤ÃÂ¸ÃÂ­ÃÂ¦ÃÂÃÂ](https://github.com/ish-app/ish/blob/master/README_ZH.md) (ÃÂ¥ÃÂ¦ÃÂÃÂ¨ÃÂÃÂ¥ÃÂ¦ÃÂÃÂªÃÂ¨ÃÂÃÂ½ÃÂ¤ÃÂ¿ÃÂÃÂ¦ÃÂÃÂÃÂ¦ÃÂÃÂÃÂ¦ÃÂÃÂ°ÃÂ¯ÃÂ¼ÃÂÃÂ¨ÃÂ¯ÃÂ·ÃÂ¦ÃÂÃÂÃÂ¤ÃÂºÃÂ¤PRÃÂ¤ÃÂ»ÃÂ¥ÃÂ¦ÃÂÃÂ´ÃÂ¦ÃÂÃÂ°)
+- [READMEÃÂÃÂ¤ÃÂÃÂ¸ÃÂÃÂ­ÃÂÃÂ¦ÃÂÃÂÃÂÃÂ](https://github.com/ish-app/ish/blob/master/README_ZH.md) (ÃÂÃÂ¥ÃÂÃÂ¦ÃÂÃÂÃÂÃÂ¨ÃÂÃÂÃÂÃÂ¥ÃÂÃÂ¦ÃÂÃÂÃÂÃÂªÃÂÃÂ¨ÃÂÃÂÃÂÃÂ½ÃÂÃÂ¤ÃÂÃÂ¿ÃÂÃÂÃÂÃÂ¦ÃÂÃÂÃÂÃÂÃÂÃÂ¦ÃÂÃÂÃÂÃÂÃÂÃÂ¦ÃÂÃÂÃÂÃÂ°ÃÂÃÂ¯ÃÂÃÂ¼ÃÂÃÂÃÂÃÂ¨ÃÂÃÂ¯ÃÂÃÂ·ÃÂÃÂ¦ÃÂÃÂÃÂÃÂÃÂÃÂ¤ÃÂÃÂºÃÂÃÂ¤PRÃÂÃÂ¤ÃÂÃÂ»ÃÂÃÂ¥ÃÂÃÂ¦ÃÂÃÂÃÂÃÂ´ÃÂÃÂ¦ÃÂÃÂÃÂÃÂ°)
 
 # iOS Shortcuts and clipboard
 
@@ -32,6 +32,8 @@ ish://run?command=echo%20Hello%20from%20Shortcuts
 iSH displays the requested command and requires confirmation before entering it into the active shell. The command must be a single line. This URL integration does not return shell output to Shortcuts.
 
 Links detected in terminal output can be opened in the iOS browser when tapped.
+The terminal keeps up to 5,000 lines of scrollback during the current session. Scrollback is not persisted after the terminal session ends.
+
 
 The built-in pasteboard device is also exposed through `pbcopy` and `pbpaste`:
 
