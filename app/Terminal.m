@@ -111,7 +111,9 @@ static NSMapTable<NSUUID *, Terminal *> *terminalsByUUID;
             _webView.inspectable = YES;
         _webView.scrollView.scrollEnabled = NO;
         NSURL *xtermHtmlFile = [NSBundle.mainBundle URLForResource:@"term" withExtension:@"html"];
-        [_webView loadFileURL:xtermHtmlFile allowingReadAccessToURL:xtermHtmlFile];
+        // WebKit needs access to the containing directory to load sibling JS and CSS resources.
+        NSURL *terminalDirectory = [xtermHtmlFile URLByDeletingLastPathComponent];
+        [_webView loadFileURL:xtermHtmlFile allowingReadAccessToURL:terminalDirectory];
     }
     return _webView;
 }
