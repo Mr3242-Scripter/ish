@@ -320,7 +320,7 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
         "    fi\n"
         "    apk update && apk add curl ca-certificates || exit $?\n"
         "fi\n"
-        "tmp=\"/tmp/siboot-install.$\"\n"
+        "tmp=\"/tmp/siboot-install.sh\"\n"
         "if ! curl -fsSL --connect-timeout 20 -o \"$tmp\" \"https://raw.githubusercontent.com/Mr3242-Scripter/ish/master/tools/siboot/install.sh\"; then\n"
         "    if ! curl -fsSL --connect-timeout 20 -o \"$tmp\" \"https://cdn.jsdelivr.net/gh/Mr3242-Scripter/ish@master/tools/siboot/install.sh\"; then\n"
         "        rm -f \"$tmp\"\n"
