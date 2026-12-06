@@ -18,6 +18,8 @@ window.onload = async function() {
     term.getPrefs().set('scrollback-limit', 5000);
     // Creating and preloading the <audio> element for this sometimes hangs WebKit on iOS 16 for some reason. Can be most easily reproduced by resetting a simulator and starting the app. System logs show Fig hanging while trying to do work.
     term.getPrefs().set('audible-bell-sound', '');
+    // Match xterm: on the alternate screen, wheel scrolling sends arrow keys.
+    term.getPrefs().set('scroll-wheel-may-send-arrow-keys', true);
 
     term.onTerminalReady = onTerminalReady;
     term.decorate(document.getElementById('terminal'));
@@ -63,11 +65,13 @@ let oldProps = {};
 function syncProp(name, value) {
     if (oldProps[name] !== value)
         native.propUpdate(name, value);
+    oldProps[name] = value;
 }
 let decoder = new TextDecoder();
 exports.write = (data) => {
     term.io.writeUTF16(decoder.decode(lib.codec.stringToCodeUnitArray(data)));
     syncProp('applicationCursor', term.keyboard.applicationCursor);
+    syncProp('applicationScroll', wantsScrollEvents());
 };
 term.io.sendString = term.io.onVTKeyStroke = (data) => {
     native.sendInput(data);
@@ -117,6 +121,31 @@ exports.newScrollTop = (y) => {
     // two lines instead of one because the value you read out of scrollTop can be different from the value you write into it
     term.scrollPort_.screen_.scrollTop = y;
     lastScrollTop = term.scrollPort_.screen_.scrollTop;
+};
+
+// Route wheel gestures to programs that handle their own scrolling.
+function wantsScrollEvents() {
+    if (term.vt.mouseReport != term.vt.MOUSE_REPORT_DISABLED)
+        return true;
+    return !!term.scrollWheelArrowKeys_ && term.keyboard.applicationCursor && !term.isPrimaryScreen();
+}
+let applicationScrollRemainder = 0;
+exports.applicationScroll = (deltaY, x, y) => {
+    if (deltaY * applicationScrollRemainder < 0)
+        applicationScrollRemainder = 0;
+    applicationScrollRemainder += deltaY;
+    const lineHeight = term.scrollPort_.characterSize.height;
+    const lines = Math.trunc(applicationScrollRemainder / lineHeight);
+    applicationScrollRemainder -= lines * lineHeight;
+    for (let i = 0; i < Math.abs(lines); i++) {
+        term.scrollPort_.screen_.dispatchEvent(new WheelEvent('wheel', {
+            deltaY: Math.sign(lines),
+            deltaMode: WheelEvent.DOM_DELTA_LINE,
+            clientX: x,
+            clientY: y,
+            cancelable: true,
+        }));
+    }
 };
 
 // Send scroll height and position to native code
