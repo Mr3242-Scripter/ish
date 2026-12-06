@@ -660,7 +660,7 @@ static const char *metaKeys = "abcdefghijklmnopqrstuvwxyz0123456789-=[]\\;',./";
         UIKey *key = presses.anyObject.key;
         // AltGr symbols must take precedence over Option-to-Escape mappings.
         // On German layouts, AltGr+7/8/9/0/ß produces {}, [], and \\.
-        BOOL isAltGrSymbol = key.characters.length == 1 &&
+        BOOL isAltGrSymbol = key != nil && key.characters.length == 1 &&
             [@"{}[]\\" containsString:key.characters];
         if (key != nil &&
             (UserPreferences.shared.optionMapping == OptionMapNone || isAltGrSymbol) &&
