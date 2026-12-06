@@ -200,9 +200,6 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
     int helpCommandError = install_or_update_shell_command("/bin/ish-help",
         "#!/bin/sh\n"
         "cat <<'EOF'\n"
-        "iSH built-in commands\n"
-        "help\n"
-        "ish-help\n"
         "pbcopy\n"
         "pbpaste\n"
         "internalbrowser\n"
@@ -211,7 +208,7 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
     if (helpCommandError < 0)
         NSLog(@"could not install iSH help command: %d", helpCommandError);
     int helpProfileError = install_or_update_shell_command("/etc/profile.d/ish-help.sh",
-        "help() { /bin/ish-help \"$@\"; }\n");
+        "help() { command help \"$@\"; /bin/ish-help; }\n");
     if (helpProfileError < 0)
         NSLog(@"could not install iSH help profile: %d", helpProfileError);
 
