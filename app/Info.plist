@@ -32,7 +32,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>This is required for localhost connections, ping, and local-network features such as siboot pairing.</string>
+	<string>This is required for connecting to localhost and using the ping command.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Programs running in iSH will be allowed to track your location in the background.</string>
 	<key>NSLocationAlwaysUsageDescription</key>

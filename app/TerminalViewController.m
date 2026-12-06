@@ -58,8 +58,6 @@
     self.view.backgroundColor = UIColor.systemBackgroundColor;
 
     WKWebViewConfiguration *configuration = [WKWebViewConfiguration new];
-    configuration.allowsInlineMediaPlayback = YES;
-    configuration.allowsPictureInPictureMediaPlayback = YES;
     self.webView = [[WKWebView alloc] initWithFrame:CGRectZero configuration:configuration];
     self.webView.translatesAutoresizingMaskIntoConstraints = NO;
     self.webView.navigationDelegate = self;
@@ -456,7 +454,7 @@
 
     char argv[4096];
     [Terminal convertCommand:command toArgs:argv limitSize:sizeof(argv)];
-    const char *envp = "TERM=xterm-256color\0TERM_PROGRAM=iSH\0";
+    const char *envp = "TERM=xterm-256color\0";
     err = do_execve(command[0].UTF8String, command.count, argv, envp);
     if (err < 0)
         return err;
@@ -469,7 +467,6 @@
     argv_arr[command.count] = NULL;
     const char *envp_arr[] = {
         "TERM=xterm-256color",
-        "TERM_PROGRAM=iSH",
         NULL,
     };
     const char *const *argv = argv_arr;
