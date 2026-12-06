@@ -126,6 +126,7 @@
             [self _updateStyleFromPreferences:YES];
         });
     }];
+    [self installQuickSymbols];
     [self _updateBadge];
 }
 
@@ -447,6 +448,58 @@
     }
     [self presentViewController:navigationController animated:YES completion:nil];
     [self.termView resignFirstResponder];
+}
+
+- (void)installQuickSymbols {
+    if (self.bar.arrangedSubviews.count < 5)
+        return;
+
+    UIView *spacer = self.bar.arrangedSubviews[4];
+    [self.bar removeArrangedSubview:spacer];
+    [spacer removeFromSuperview];
+
+    UIScrollView *scrollView = [UIScrollView new];
+    scrollView.translatesAutoresizingMaskIntoConstraints = NO;
+    scrollView.showsHorizontalScrollIndicator = NO;
+    scrollView.alwaysBounceHorizontal = NO;
+    scrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
+    [scrollView setContentHuggingPriority:UILayoutPriorityDefaultLow forAxis:UILayoutConstraintAxisHorizontal];
+    [scrollView setContentCompressionResistancePriority:UILayoutPriorityDefaultLow forAxis:UILayoutConstraintAxisHorizontal];
+
+    UIStackView *symbols = [UIStackView new];
+    symbols.translatesAutoresizingMaskIntoConstraints = NO;
+    symbols.axis = UILayoutConstraintAxisHorizontal;
+    symbols.alignment = UIStackViewAlignmentFill;
+    symbols.distribution = UIStackViewDistributionFill;
+    symbols.spacing = 4;
+    [scrollView addSubview:symbols];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [symbols.leadingAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.leadingAnchor],
+        [symbols.trailingAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.trailingAnchor],
+        [symbols.topAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.topAnchor],
+        [symbols.bottomAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.bottomAnchor],
+        [symbols.heightAnchor constraintEqualToAnchor:scrollView.frameLayoutGuide.heightAnchor]
+    ]];
+
+    [self.bar insertArrangedSubview:scrollView atIndex:4];
+
+    NSArray<NSString *> *characters = @[@"|", @"/", @"\\", @"~", @"_", @"-", @":", @";", @"&", @"$", @"*", @"#"];
+    for (NSString *character in characters) {
+        UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
+        [button setTitle:character forState:UIControlStateNormal];
+        button.titleLabel.font = [UIFont monospacedSystemFontOfSize:18 weight:UIFontWeightRegular];
+        button.tintColor = self.infoButton.tintColor;
+        [button.widthAnchor constraintEqualToConstant:27].active = YES;
+        [button addTarget:self action:@selector(pressQuickSymbol:) forControlEvents:UIControlEventTouchUpInside];
+        [symbols addArrangedSubview:button];
+    }
+}
+
+- (void)pressQuickSymbol:(UIButton *)sender {
+    NSString *character = sender.currentTitle;
+    if (character.length > 0)
+        [self pressKey:character];
 }
 
 - (void)resizeBar {
