@@ -31,7 +31,7 @@ ish://run?command=echo%20Hello%20from%20Shortcuts
 
 iSH displays the requested command and requires confirmation before entering it into the active shell. The command must be a single line. This URL integration does not return shell output to Shortcuts.
 
-Links detected in terminal output can be opened in the iOS browser when tapped.
+Links detected in terminal output open in iSH's built-in browser when tapped. The browser supports normal web pages and WebAssembly-powered web applications through WebKit, with address/search input, back/forward navigation, and reload controls.
 The terminal keeps up to 5,000 lines of scrollback during the current session. Scrollback is not persisted after the terminal session ends.
 
 The keyboard accessory bar includes a horizontally scrollable row of common shell symbols, including pipes, slashes, quotes, separators, and shell operators.

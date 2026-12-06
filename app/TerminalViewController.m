@@ -8,6 +8,7 @@
 #import "TerminalViewController.h"
 #import "AppDelegate.h"
 #import "TerminalView.h"
+#import <WebKit/WebKit.h>
 #import "BarButton.h"
 #import "ArrowBarButton.h"
 #import "UserPreferences.h"
@@ -19,6 +20,201 @@
 #include "kernel/task.h"
 #include "kernel/calls.h"
 #include "fs/devices.h"
+
+
+@interface ISHBrowserViewController : UIViewController <WKNavigationDelegate, UITextFieldDelegate>
+@property (nonatomic, strong) WKWebView *webView;
+@property (nonatomic, strong) UITextField *addressField;
+@property (nonatomic, strong) UIButton *backButton;
+@property (nonatomic, strong) UIButton *forwardButton;
+@property (nonatomic, strong) NSURL *initialURL;
+- (instancetype)initWithURL:(NSURL *)url;
+- (void)loadURL:(NSURL *)url;
+@end
+
+@implementation ISHBrowserViewController
+
+- (instancetype)initWithURL:(NSURL *)url {
+    if (self = [super init]) {
+        _initialURL = url;
+        self.title = @"Browser";
+    }
+    return self;
+}
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.view.backgroundColor = UIColor.systemBackgroundColor;
+
+    WKWebViewConfiguration *configuration = [WKWebViewConfiguration new];
+    self.webView = [[WKWebView alloc] initWithFrame:CGRectZero configuration:configuration];
+    self.webView.translatesAutoresizingMaskIntoConstraints = NO;
+    self.webView.navigationDelegate = self;
+    self.webView.allowsBackForwardNavigationGestures = YES;
+    [self.view addSubview:self.webView];
+
+    self.addressField = [UITextField new];
+    self.addressField.translatesAutoresizingMaskIntoConstraints = NO;
+    self.addressField.borderStyle = UITextBorderStyleRoundedRect;
+    self.addressField.autocapitalizationType = UITextAutocapitalizationTypeNone;
+    self.addressField.autocorrectionType = UITextAutocorrectionTypeNo;
+    self.addressField.spellCheckingType = UITextSpellCheckingTypeNo;
+    self.addressField.keyboardType = UIKeyboardTypeURL;
+    self.addressField.returnKeyType = UIReturnKeyGo;
+    self.addressField.clearButtonMode = UITextFieldViewModeWhileEditing;
+    self.addressField.placeholder = @"Search or enter website address";
+    self.addressField.delegate = self;
+
+    UIButton *goButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    [goButton setTitle:@"Go" forState:UIControlStateNormal];
+    [goButton addTarget:self action:@selector(go:) forControlEvents:UIControlEventTouchUpInside];
+
+    UIStackView *addressBar = [[UIStackView alloc] initWithArrangedSubviews:@[self.addressField, goButton]];
+    addressBar.translatesAutoresizingMaskIntoConstraints = NO;
+    addressBar.axis = UILayoutConstraintAxisHorizontal;
+    addressBar.spacing = 8;
+    [self.view addSubview:addressBar];
+
+    self.backButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    [self.backButton setTitle:@"‹" forState:UIControlStateNormal];
+    self.backButton.titleLabel.font = [UIFont systemFontOfSize:30 weight:UIFontWeightRegular];
+    [self.backButton addTarget:self action:@selector(goBack:) forControlEvents:UIControlEventTouchUpInside];
+
+    self.forwardButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    [self.forwardButton setTitle:@"›" forState:UIControlStateNormal];
+    self.forwardButton.titleLabel.font = [UIFont systemFontOfSize:30 weight:UIFontWeightRegular];
+    [self.forwardButton addTarget:self action:@selector(goForward:) forControlEvents:UIControlEventTouchUpInside];
+
+    UIButton *reloadButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    [reloadButton setTitle:@"Reload" forState:UIControlStateNormal];
+    [reloadButton addTarget:self action:@selector(reload:) forControlEvents:UIControlEventTouchUpInside];
+
+    UIButton *doneButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    [doneButton setTitle:@"Done" forState:UIControlStateNormal];
+    [doneButton addTarget:self action:@selector(done:) forControlEvents:UIControlEventTouchUpInside];
+
+    UIStackView *navigationBar = [[UIStackView alloc] initWithArrangedSubviews:@[self.backButton, self.forwardButton, reloadButton, doneButton]];
+    navigationBar.translatesAutoresizingMaskIntoConstraints = NO;
+    navigationBar.axis = UILayoutConstraintAxisHorizontal;
+    navigationBar.distribution = UIStackViewDistributionEqualSpacing;
+    [self.view addSubview:navigationBar];
+
+    UILayoutGuide *safe = self.view.safeAreaLayoutGuide;
+    [NSLayoutConstraint activateConstraints:@[
+        [addressBar.topAnchor constraintEqualToAnchor:safe.topAnchor constant:8],
+        [addressBar.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor constant:12],
+        [addressBar.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor constant:-12],
+        [addressBar.heightAnchor constraintEqualToConstant:40],
+        [self.webView.topAnchor constraintEqualToAnchor:addressBar.bottomAnchor constant:8],
+        [self.webView.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
+        [self.webView.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
+        [self.webView.bottomAnchor constraintEqualToAnchor:navigationBar.topAnchor constant:-4],
+        [navigationBar.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor constant:20],
+        [navigationBar.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor constant:-20],
+        [navigationBar.bottomAnchor constraintEqualToAnchor:safe.bottomAnchor constant:-4],
+        [navigationBar.heightAnchor constraintEqualToConstant:44],
+        [goButton.widthAnchor constraintEqualToConstant:42]
+    ]];
+
+    if (self.initialURL)
+        [self loadURL:self.initialURL];
+    [self updateNavigationButtons];
+}
+
+- (void)loadURL:(NSURL *)url {
+    if (!url || !url.host.length)
+        return;
+    NSString *scheme = url.scheme.lowercaseString;
+    if (![scheme isEqualToString:@"http"] && ![scheme isEqualToString:@"https"])
+        return;
+    self.addressField.text = url.absoluteString;
+    [self.webView loadRequest:[NSURLRequest requestWithURL:url]];
+}
+
+- (void)go:(id)sender {
+    NSString *input = [self.addressField.text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    if (input.length == 0)
+        return;
+
+    NSURLComponents *components = [NSURLComponents componentsWithString:input];
+    if (components.scheme.length == 0) {
+        BOOL looksLikeHost = [input rangeOfCharacterFromSet:NSCharacterSet.whitespaceAndNewlineCharacterSet].location == NSNotFound &&
+            [input containsString:@"."];
+        if (looksLikeHost)
+            components = [NSURLComponents componentsWithString:[@"https://" stringByAppendingString:input]];
+        else {
+            components = [NSURLComponents componentsWithString:@"https://www.google.com/search"];
+            components.queryItems = @[[NSURLQueryItem queryItemWithName:@"q" value:input]];
+        }
+    }
+
+    NSString *scheme = components.scheme.lowercaseString;
+    if ((![scheme isEqualToString:@"http"] && ![scheme isEqualToString:@"https"]) || components.host.length == 0 || components.URL == nil) {
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Invalid address" message:@"Enter a valid website address or search term." preferredStyle:UIAlertControllerStyleAlert];
+        [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+        [self presentViewController:alert animated:YES completion:nil];
+        return;
+    }
+
+    [self.addressField resignFirstResponder];
+    [self loadURL:components.URL];
+}
+
+- (BOOL)textFieldShouldReturn:(UITextField *)textField {
+    [self go:textField];
+    return YES;
+}
+
+- (void)goBack:(id)sender {
+    if (self.webView.canGoBack)
+        [self.webView goBack];
+}
+
+- (void)goForward:(id)sender {
+    if (self.webView.canGoForward)
+        [self.webView goForward];
+}
+
+- (void)reload:(id)sender {
+    [self.webView reload];
+}
+
+- (void)done:(id)sender {
+    [self dismissViewControllerAnimated:YES completion:nil];
+}
+
+- (void)updateNavigationButtons {
+    self.backButton.enabled = self.webView.canGoBack;
+    self.forwardButton.enabled = self.webView.canGoForward;
+}
+
+- (void)webView:(WKWebView *)webView didFinishNavigation:(WKNavigation *)navigation {
+    self.addressField.text = webView.URL.absoluteString;
+    self.title = webView.title.length ? webView.title : @"Browser";
+    [self updateNavigationButtons];
+}
+
+- (void)webView:(WKWebView *)webView didFailNavigation:(WKNavigation *)navigation withError:(NSError *)error {
+    [self updateNavigationButtons];
+}
+
+- (void)webView:(WKWebView *)webView didFailProvisionalNavigation:(WKNavigation *)navigation withError:(NSError *)error {
+    [self updateNavigationButtons];
+}
+
+- (void)webView:(WKWebView *)webView decidePolicyForNavigationAction:(WKNavigationAction *)navigationAction decisionHandler:(void (^)(WKNavigationActionPolicy))decisionHandler {
+    NSURL *url = navigationAction.request.URL;
+    NSString *scheme = url.scheme.lowercaseString;
+    BOOL allowed = [scheme isEqualToString:@"http"] || [scheme isEqualToString:@"https"] || [url.absoluteString isEqualToString:@"about:blank"];
+    decisionHandler(allowed ? WKNavigationActionPolicyAllow : WKNavigationActionPolicyCancel);
+}
+
+- (void)webView:(WKWebView *)webView createWebViewWithConfiguration:(WKWebViewConfiguration *)configuration forNavigationAction:(WKNavigationAction *)navigationAction windowFeatures:(WKWindowFeatures *)windowFeatures {
+    if (!navigationAction.targetFrame)
+        [webView loadRequest:navigationAction.request];
+}
+
+@end
 
 @interface TerminalViewController () <UIGestureRecognizerDelegate>
 
@@ -76,6 +272,7 @@
     [self.termView becomeFirstResponder];
 
     NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
+    [center addObserver:self selector:@selector(openBrowserFromNotification:) name:@"ISHOpenBrowserURLNotification" object:nil];
     [center addObserver:self
                selector:@selector(keyboardDidSomething:)
                    name:UIKeyboardWillChangeFrameNotification
@@ -439,6 +636,31 @@
 
 #pragma mark Bar
 
+- (void)openBrowserFromNotification:(NSNotification *)notification {
+    NSURL *url = notification.userInfo[@"url"];
+    if (![url isKindOfClass:NSURL.class])
+        return;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self showBrowserWithURL:url];
+    });
+}
+
+- (void)showBrowserWithURL:(NSURL *)url {
+    if ([self.presentedViewController isKindOfClass:UINavigationController.class] &&
+        [((UINavigationController *)self.presentedViewController).topViewController isKindOfClass:ISHBrowserViewController.class]) {
+        ISHBrowserViewController *browser = (ISHBrowserViewController *)((UINavigationController *)self.presentedViewController).topViewController;
+        if (url)
+            [browser loadURL:url];
+        return;
+    }
+
+    ISHBrowserViewController *browser = [[ISHBrowserViewController alloc] initWithURL:url];
+    UINavigationController *navigationController = [[UINavigationController alloc] initWithRootViewController:browser];
+    navigationController.navigationBarHidden = YES;
+    [self.termView resignFirstResponder];
+    [self presentViewController:navigationController animated:YES completion:nil];
+}
+
 - (IBAction)showAbout:(id)sender {
     UINavigationController *navigationController = [[UIStoryboard storyboardWithName:@"About" bundle:nil] instantiateInitialViewController];
     if ([sender isKindOfClass:[UIGestureRecognizer class]]) {
@@ -449,9 +671,25 @@
         } else {
             return;
         }
+        [self presentViewController:navigationController animated:YES completion:nil];
+        [self.termView resignFirstResponder];
+        return;
     }
-    [self presentViewController:navigationController animated:YES completion:nil];
-    [self.termView resignFirstResponder];
+
+    UIAlertController *actions = [UIAlertController alertControllerWithTitle:nil message:nil preferredStyle:UIAlertControllerStyleActionSheet];
+    [actions addAction:[UIAlertAction actionWithTitle:@"Open Browser" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        [self showBrowserWithURL:nil];
+    }]];
+    [actions addAction:[UIAlertAction actionWithTitle:@"Settings" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        [self presentViewController:navigationController animated:YES completion:nil];
+        [self.termView resignFirstResponder];
+    }]];
+    [actions addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    if (actions.popoverPresentationController) {
+        actions.popoverPresentationController.sourceView = self.view;
+        actions.popoverPresentationController.sourceRect = CGRectMake(CGRectGetMidX(self.view.bounds), CGRectGetMidY(self.view.bounds), 1, 1);
+    }
+    [self presentViewController:actions animated:YES completion:nil];
 }
 
 - (void)installQuickSymbols {

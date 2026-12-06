@@ -6,7 +6,6 @@
 //
 
 #import "Terminal.h"
-#import "UIApplication+OpenURL.h"
 #import "DelayedUITask.h"
 #import "UserPreferences.h"
 #include "LinuxInterop.h"
@@ -156,7 +155,7 @@ static NSMapTable<NSUUID *, Terminal *> *terminalsByUUID;
         NSString *scheme = components.scheme.lowercaseString;
         if (([scheme isEqualToString:@"http"] || [scheme isEqualToString:@"https"]) &&
             components.host.length > 0 && components.URL != nil) {
-            [UIApplication openURL:components.URL.absoluteString];
+            [[NSNotificationCenter defaultCenter] postNotificationName:@"ISHOpenBrowserURLNotification" object:self userInfo:@{@"url": components.URL}];
         }
     }
 }
