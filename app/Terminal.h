@@ -35,6 +35,8 @@ struct tty;
 @property (nonatomic) BOOL enableVoiceOverAnnounce;
 // Use KVO on this
 @property (readonly) BOOL loaded;
+// Use KVO on this to track whether an interactive program handles terminal scrolling.
+@property (readonly) BOOL applicationScroll;
 
 @end
 
