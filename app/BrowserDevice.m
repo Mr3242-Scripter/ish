@@ -94,7 +94,7 @@ static int browser_load_wasm(NSString *path, NSString **htmlOut) {
          @"row.appendChild(args);const run=document.createElement('button');run.textContent=name==='_start'?'Run module':'Call '+name;"
          @"run.onclick=()=>{try{const result=value(...Array.from(args.querySelectorAll('input')).map(x=>Number(x.value||0)));"
          @"status.textContent=name+' returned: '+String(result);}catch(error){status.textContent=name+' failed: '+error;}};row.appendChild(run);"
-         @"}else{const output=document.createElement('pre');try{output.textContent=String(value.value??value);}catch(e){output.textContent=String(value);}row.appendChild(output);}"
+         @"}else{const output=document.createElement('pre');try{output.textContent=String(value.value!==undefined?value.value:value);}catch(e){output.textContent=String(value);}row.appendChild(output);}"
          @"root.appendChild(row);}}catch(error){status.textContent='WebAssembly error: '+error;}})();</script></body></html>", encodedModule];
     return 0;
 }
