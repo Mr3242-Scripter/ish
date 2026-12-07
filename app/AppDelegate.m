@@ -310,7 +310,6 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
         "    wget -q \"https://www.kernel.org/pub/software/scm/git/$archive\" -O \"$work/$archive\"\n"
         "    tar -xJf \"$work/$archive\" -C \"$work\"\n"
         "    cd \"$work/git-$version\"\n"
-        "    make configure\n"
         "    ./configure --prefix=/usr/local\n"
         "    make -j1 NO_GETTEXT=YesPlease NO_TCLTK=YesPlease\n"
         "    make NO_GETTEXT=YesPlease NO_TCLTK=YesPlease prefix=/usr/local install\n"
