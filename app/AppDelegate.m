@@ -233,7 +233,7 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
         "else\n"
         "    if [ -t 0 ]; then echo \"pbcopy: provide TEXT or pipe input (run 'pbcopy help' for details)\" >&2; exit 2; fi\n"
         "    cat > /dev/clipboard\n"
-        "fi\n\");"
+        "fi\n");
     if (clipboardCommandError < 0)
         NSLog(@"could not install pbcopy: %d", clipboardCommandError);
     clipboardCommandError = install_or_update_shell_command("/bin/pbpaste",
@@ -255,7 +255,7 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
         "#!/bin/sh\n"
         "if [ \"$#\" -ne 0 ]; then echo \"Usage: pbcopyalllogs\" >&2; exit 2; fi\n"
         "printf 'copyalllogs' > /dev/browser || { echo \"pbcopyalllogs: could not request terminal scrollback copy\" >&2; exit 1; }\n"
-        "echo \"Copied all available terminal scrollback to the iOS clipboard.\"\n\");"
+        "echo \"Copied all available terminal scrollback to the iOS clipboard.\"\n");
     if (copyAllLogsCommandError < 0)
         NSLog(@"could not install pbcopyalllogs: %d", copyAllLogsCommandError);
 
@@ -311,21 +311,16 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
         "done\n"
         "\n"
         "install_git() {\n"
-        "    command -v make >/dev/null 2>&1 || :\n"
-        "    version=$(wget -qO- https://www.kernel.org/pub/software/scm/git/ |\n"
-        "        sed -n 's/.*href=\"git-\\([0-9][0-9.]*\\)\\.tar\\.xz\".*/\\1/p' |\n"
-        "        sort -V | tail -n 1)\n"
-        "    [ -n \"$version\" ] || { echo \"pkg: could not determine the latest Git version\" >&2; return 1; }\n"
+        "    missing_deps=\n"
+        "    for dep in build-base curl-dev expat-dev openssl-dev zlib-dev perl xz wget ca-certificates; do\n"
+        "        apk info -e \"$dep\" >/dev/null 2>&1 || missing_deps=\"$missing_deps $dep\"\n"
+        "    done\n"
+        "    if [ -n \"$missing_deps\" ]; then apk add --no-cache $missing_deps; fi\n"
         "    if [ -x /usr/local/bin/git ] && /usr/local/bin/git --version | grep -Fq \"$version\"; then\n"
         "        echo \"pkg: Git $version is already installed\"\n"
         "        return 0\n"
         "    fi\n"
         "    echo \"pkg: building Git $version for iSH (x86/musl)\"\n"
-        "    missing_deps=\n"
-        "    for dep in build-base curl-dev expat-dev openssl-dev zlib-dev perl xz; do\n"
-        "        apk info -e \"$dep\" >/dev/null 2>&1 || missing_deps=\"$missing_deps $dep\"\n"
-        "    done\n"
-        "    if [ -n \"$missing_deps\" ]; then apk add --no-cache $missing_deps; fi\n"
         "    work=$(mktemp -d)\n"
         "    trap 'rm -rf \"$work\"; rm -f \"$args_file\"' EXIT HUP INT TERM\n"
         "    archive=\"git-$version.tar.xz\"\n"
