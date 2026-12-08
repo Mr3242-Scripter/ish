@@ -65,7 +65,7 @@ for name, value in zip(names, sys.argv[1:]):
     if isinstance(old, bool):
         new = value.lower() == "true"
     elif isinstance(old, list):
-        new = value.split(",") if value else []
+        new = value.replace(",", " ").split()
     else:
         new = value
     if old != new:
