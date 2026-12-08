@@ -56,10 +56,26 @@ if [[ -n "$ISH_KERNEL" ]]; then
     kernel=$ISH_KERNEL
 fi
 kconfig=""
-for var in buildtype log b_ndebug b_sanitize log_handler kernel kconfig; do
-    old_value=$(python3 -c "import sys, json; v = next(x['value'] for x in json.load(sys.stdin) if x['name'] == '$var'); print(str(v).lower() if isinstance(v, bool) else ','.join(v) if isinstance(v, list) else v)" <<< $config)
-    new_value=${!var}
-    if [[ $old_value != $new_value ]]; then
-        set -x; meson configure "-D$var=$new_value"
-    fi
-done
+settings=$(python3 -c '
+import json, sys
+options = {item["name"]: item["value"] for item in json.load(sys.stdin)}
+names = ("buildtype", "b_ndebug", "b_sanitize", "log", "log_handler", "kernel", "kconfig")
+for name, value in zip(names, sys.argv[1:]):
+    old = options.get(name)
+    if isinstance(old, bool):
+        new = value.lower() == "true"
+    elif isinstance(old, list):
+        new = value.split(",") if value else []
+    else:
+        new = value
+    if old != new:
+        print("-D{}={}".format(name, value))
+' "$buildtype" "$b_ndebug" "$b_sanitize" "$log" "$log_handler" "$kernel" "$kconfig" <<< "$config")
+
+if [[ -n "$settings" ]]; then
+    configure_args=()
+    while IFS= read -r option; do
+        [[ -n "$option" ]] && configure_args+=("$option")
+    done <<< "$settings"
+    set -x; meson configure "${configure_args[@]}"
+fi
