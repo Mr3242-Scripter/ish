@@ -109,6 +109,15 @@ static int browser_close(struct fd *fd) {
 
     NSString *value = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
     NSString *address = [value stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    if ([address isEqualToString:@"copyalllogs"]) {
+        TerminalViewController *target = currentTerminalViewController;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [[NSNotificationCenter defaultCenter] postNotificationName:@"ISHCopyAllTerminalLogsNotification"
+                                                                object:target];
+        });
+        return 0;
+    }
+
     if ([address hasPrefix:@"wasm:"]) {
         NSString *path = [address substringFromIndex:5];
         NSString *html = nil;

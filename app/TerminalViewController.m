@@ -295,6 +295,7 @@
 
     NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
     [center addObserver:self selector:@selector(openBrowserFromNotification:) name:@"ISHOpenBrowserURLNotification" object:nil];
+    [center addObserver:self selector:@selector(copyAllTerminalLogsFromNotification:) name:@"ISHCopyAllTerminalLogsNotification" object:nil];
     [center addObserver:self
                selector:@selector(keyboardDidSomething:)
                    name:UIKeyboardWillChangeFrameNotification
@@ -657,6 +658,24 @@
 }
 
 #pragma mark Bar
+
+- (void)copyAllTerminalLogsFromNotification:(NSNotification *)notification {
+    if (notification.object != nil && notification.object != self)
+        return;
+    Terminal *terminal = self.sessionTerminal;
+    if (terminal == nil || !terminal.loaded) {
+        [self showMessage:@"Could not copy terminal logs" subtitle:@"There is no loaded terminal session."];
+        return;
+    }
+    [terminal.webView evaluateJavaScript:@"exports.getAllText()" completionHandler:^(id result, NSError *error) {
+        if (error != nil || ![result isKindOfClass:NSString.class]) {
+            [self showMessage:@"Could not copy terminal logs" subtitle:error.localizedDescription ?: @"The terminal did not return its scrollback text."];
+            return;
+        }
+        UIPasteboard.generalPasteboard.string = result;
+        NSLog(@"Copied %lu characters of iSH terminal scrollback to the clipboard", (unsigned long)[result length]);
+    }];
+}
 
 - (void)openBrowserFromNotification:(NSNotification *)notification {
     if (notification.object != nil && notification.object != self && notification.object != self.terminal)

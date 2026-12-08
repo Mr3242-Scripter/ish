@@ -208,6 +208,7 @@ exports.getCharacterSize = () => {
     return [term.scrollPort_.characterSize.width, term.scrollPort_.characterSize.height];
 };
 
+exports.getAllText = () => term.getRowsText(0, term.getRowCount());
 exports.clearScrollback = () => term.clearScrollback();
 exports.setUserGesture = () => term.accessibilityReader_.hasUserGesture = true;
 

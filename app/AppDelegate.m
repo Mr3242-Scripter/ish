@@ -228,15 +228,16 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
         "EOF\n"
         "    exit 0\n"
         "fi\n"
-        "if [ \"$has_apk_packages\" -eq 1 ]; then\n"
-        "    printf '%s' \"$*\" > /dev/clipboard\n"
+        "if [ "$#" -gt 0 ]; then\n"
+        "    printf '%s' "$*" > /dev/clipboard\n"
         "else\n"
-        "    if [ -t 0 ]; then echo \"pbcopy: provide TEXT or pipe input (run 'pbcopy help' for details)\" >&2; exit 2; fi\n"
+        "    if [ -t 0 ]; then echo "pbcopy: provide TEXT or pipe input (run 'pbcopy help' for details)" >&2; exit 2; fi\n"
         "    cat > /dev/clipboard\n"
-        "fi\n");
+        "fi\n");"
     if (clipboardCommandError < 0)
         NSLog(@"could not install pbcopy: %d", clipboardCommandError);
     clipboardCommandError = install_or_update_shell_command("/bin/pbpaste",
+        "pbcopyalllogs\n"
         "#!/bin/sh\n"
         "if [ \"$#\" -eq 1 ] && [ \"$1\" = help ]; then\n"
         "    cat <<'EOF'\n"
@@ -250,6 +251,14 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
         "cat /dev/clipboard\n");
     if (clipboardCommandError < 0)
         NSLog(@"could not install pbpaste: %d", clipboardCommandError);
+
+    int copyAllLogsCommandError = install_or_update_shell_command("/bin/pbcopyalllogs",
+        "#!/bin/sh\n"
+        "if [ "$#" -ne 0 ]; then echo "Usage: pbcopyalllogs" >&2; exit 2; fi\n"
+        "printf 'copyalllogs' > /dev/browser || { echo "pbcopyalllogs: could not request terminal scrollback copy" >&2; exit 1; }\n"
+        "echo "Copied all available terminal scrollback to the iOS clipboard."\n");"
+    if (copyAllLogsCommandError < 0)
+        NSLog(@"could not install pbcopyalllogs: %d", copyAllLogsCommandError);
 
     int pkgCommandError = install_or_update_shell_command("/bin/pkg",
         "#!/bin/sh\n"
@@ -303,9 +312,6 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
         "done\n"
         "\n"
         "install_git() {\n"
-        "    command -v wget >/dev/null 2>&1 || { echo \"pkg: wget is required\" >&2; return 1; }\n"
-        "    command -v make >/dev/null 2>&1 || :\n"
-        "    version=$(wget -qO- https://www.kernel.org/pub/software/scm/git/ |\n"
         "        sed -n 's/.*href=\"git-\\([0-9][0-9.]*\\)\\.tar\\.xz\".*/\\1/p' |\n"
         "        sort -V | tail -n 1)\n"
         "    [ -n \"$version\" ] || { echo \"pkg: could not determine the latest Git version\" >&2; return 1; }\n"
@@ -338,7 +344,11 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
         "}\n"
         "\n"
         "install_lfs() {\n"
-        "    command -v wget >/dev/null 2>&1 || { echo \"pkg: wget is required\" >&2; return 1; }\n"
+        "missing_deps=\n"
+        "    for dep in wget ca-certificates go; do\n"
+        "        apk info -e "$dep" >/dev/null 2>&1 || missing_deps="$missing_deps $dep"\n"
+        "    done\n"
+        "    if [ -n "$missing_deps" ]; then apk add --no-cache $missing_deps; fi\n"
         "    arch=$(apk --print-arch 2>/dev/null || uname -m)\n"
         "    case \"$arch\" in\n"
         "        x86|i386|i486|i586|i686) goarch=386 ;;\n"
@@ -356,7 +366,6 @@ static NSString *const kSkipStartupMessage = @"Skip Startup Message";
         "        return 0\n"
         "    fi\n"
         "    echo \"pkg: fetching Git LFS $version source and building for iSH (linux/$goarch)\"\n"
-        "    command -v go >/dev/null 2>&1 || apk add --no-cache go\n"
         "    work=$(mktemp -d)\n"
         "    trap 'rm -rf \"$work\"; rm -f \"$args_file\"' EXIT HUP INT TERM\n"
         "    archive=\"$work/git-lfs-$tag.tar.gz\"\n"
