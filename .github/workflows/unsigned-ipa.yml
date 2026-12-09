@@ -30,6 +30,9 @@ jobs:
 
       - name: Build unsigned iOS archive
         run: |
+          # Xcode executes this project script directly. Ensure the executable
+          # bit is present even if the repository checkout stored it as non-executable.
+          chmod +x app/xcode-meson.sh
           xcodebuild \
             -project iSH.xcodeproj \
             -scheme iSH \
